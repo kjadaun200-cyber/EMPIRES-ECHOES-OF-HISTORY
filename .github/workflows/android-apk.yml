@@ -1,0 +1,38 @@
+name: Godot Android APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android-debug:
+    name: Validate and export Android APK
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.3.0
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Check Godot project and import resources
+        run: godot --headless --editor --path . --quit
+
+      - name: Export Android debug APK
+        run: |
+          mkdir -p build
+          godot --headless --path . --export-debug "Android" build/EMPIRES-Android-debug.apk
+
+      - name: Verify APK exists
+        run: test -s build/EMPIRES-Android-debug.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: EMPIRES-Android-debug
+          path: build/EMPIRES-Android-debug.apk
+          if-no-files-found: error
+          retention-days: 14
