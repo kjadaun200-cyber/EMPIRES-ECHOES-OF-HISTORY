@@ -34,14 +34,22 @@ func _mat(color: Color) -> StandardMaterial3D:
 	return m
 
 func _box(parent: Node3D, label: String, pos: Vector3, size: Vector3, color: Color) -> MeshInstance3D:
+	var body := StaticBody3D.new()
+	body.name = label + " Collision"
+	body.position = pos
+	parent.add_child(body)
 	var n := MeshInstance3D.new()
 	n.name = label
 	var mesh := BoxMesh.new()
 	mesh.size = size
 	n.mesh = mesh
-	n.position = pos
 	n.material_override = _mat(color)
-	parent.add_child(n)
+	body.add_child(n)
+	var collision := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = size
+	collision.shape = shape
+	body.add_child(collision)
 	return n
 
 func _build_world() -> void:
@@ -198,34 +206,56 @@ func _update_stick(pos: Vector2) -> void:
 	move_vector = ((pos-joystick_pad.size*0.5)/Vector2(45,36)).limit_length(1.0)
 
 func _physics_process(delta: float) -> void:
-	if player == null: return
-	var input := move_vector if joystick_touch != -1 else Input.get_vector("ui_left","ui_right","ui_up","ui_down")
+	if player == null:
+		return
+	var input := move_vector if joystick_touch != -1 else Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
+	if input.length() > 1.0:
+		input = input.normalized()
 	var speed := 2.8 if is_hidden else (6.0 if is_running else 4.2)
-	player.velocity.x = input.x*speed
-	player.velocity.z = input.y*speed
+	player.velocity.x = input.x * speed
+	player.velocity.z = input.y * speed
 	player.move_and_slide()
-	player.position.x = clampf(player.position.x,-14.5,14.5)
-	player.position.z = clampf(player.position.z,-14.5,14.5)
+	player.position.x = clampf(player.position.x, -14.5, 14.5)
+	player.position.z = clampf(player.position.z, -14.5, 14.5)
+
+	var nearest_guard := INF
 	for i in range(guards.size()):
 		var g := guards[i]
 		var phase: float = g.get_meta("phase")
 		var origin: Vector3 = g.get_meta("origin")
-		g.position = origin + Vector3(sin(Time.get_ticks_msec()/1800.0+phase)*2.2,0,cos(Time.get_ticks_msec()/2400.0+phase)*1.8)
-		var distance := player.global_position.distance_to(g.global_position)
-		if distance < (3.0 if is_hidden else 5.0) and not mission_done:
-			suspicion = minf(100,suspicion+delta*(2.0 if disguise=="Trader" else 5.0))
-		elif distance > 7.0:
-			suspicion = maxf(0,suspicion-delta*1.2)
-		if suspicion >= 100 and not alarm:
-			alarm = true
-			_show_message("ALARM! Guards have identified you. Escape!")
-		if not intel_found and player.global_position.distance_to(Vector3(-9,0,5)) < 2.2:
-			_show_message("Dispatch located. Press TAKE to collect.")
-		if intel_found and player.global_position.distance_to(Vector3(0,0,-14)) < 2.5 and not mission_done:
-			mission_done = true
-			_show_message("MISSION COMPLETE — dispatch secured!")
-		suspicion_bar.value = suspicion
-		status_label.text = "EMPIRES • %s • ALERT: %s" % [disguise.to_upper(), "ALARM" if alarm else ("SUSPICIOUS" if suspicion>35 else "CALM")]
+		var next_position := origin + Vector3(
+			sin(Time.get_ticks_msec() / 1800.0 + phase) * 2.2,
+			0,
+			cos(Time.get_ticks_msec() / 2400.0 + phase) * 1.8
+		)
+		var patrol_direction := next_position - g.position
+		g.position = next_position
+		if patrol_direction.length_squared() > 0.001:
+			g.look_at(g.position + patrol_direction, Vector3.UP)
+		nearest_guard = minf(nearest_guard, player.global_position.distance_to(g.global_position))
+
+	# Update suspicion once per frame, not once for every nearby guard.
+	var detection_radius := 3.0 if is_hidden else (6.5 if is_running else 5.0)
+	if nearest_guard < detection_radius and not mission_done:
+		var rate := 1.5 if disguise == "Trader" else 3.0
+		if is_running:
+			rate *= 1.8
+		suspicion = minf(100.0, suspicion + delta * rate)
+	else:
+		suspicion = maxf(0.0, suspicion - delta * 1.2)
+	if suspicion >= 100.0 and not alarm:
+		alarm = true
+		_show_message("ALARM! Guards have identified you. Escape!")
+	if not intel_found and player.global_position.distance_to(Vector3(-9, 0, 5)) < 2.2:
+		_show_message("Dispatch located. Press TAKE to collect.")
+	if intel_found and player.global_position.distance_to(Vector3(0, 0, -14)) < 2.5 and not mission_done:
+		mission_done = true
+		_show_message("MISSION COMPLETE — dispatch secured!")
+	suspicion_bar.value = suspicion
+	status_label.text = "EMPIRES • %s • ALERT: %s" % [
+		disguise.to_upper(),
+		"ALARM" if alarm else ("SUSPICIOUS" if suspicion > 35.0 else "CALM")
+	]
 
 func _on_interact() -> void:
 	if player.global_position.distance_to(Vector3(-9,0,5)) < 3.0 and not intel_found:
