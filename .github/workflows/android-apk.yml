@@ -10,24 +10,59 @@ permissions:
 
 jobs:
   android-debug:
-    name: Validate and export Android APK
+    name: Validate and export Android debug APK
     runs-on: ubuntu-latest
-    container:
-      image: barichello/godot-ci:4.3.0
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
 
-      - name: Check Godot project and import resources
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        run: |
+          sdkmanager --install "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+          yes | sdkmanager --licenses
+
+      - name: Install Godot 4.3 editor
+        run: |
+          wget -q https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip
+          unzip -q Godot_v4.3-stable_linux.x86_64.zip
+          chmod +x Godot_v4.3-stable_linux.x86_64
+          sudo mv Godot_v4.3-stable_linux.x86_64 /usr/local/bin/godot
+          godot --version
+
+      - name: Install matching Godot export templates
+        run: |
+          mkdir -p "$HOME/.local/share/godot/export_templates/4.3.stable"
+          wget -q https://downloads.tuxfamily.org/godotengine/4.3/Godot_v4.3-stable_export_templates.tpz
+          unzip -q Godot_v4.3-stable_export_templates.tpz
+          cp templates/* "$HOME/.local/share/godot/export_templates/4.3.stable/"
+
+      - name: Configure Android paths for Godot
+        run: |
+          mkdir -p "$HOME/.config/godot"
+          cat > "$HOME/.config/godot/editor_settings-4.tres" <<EOF
+          [gd_resource type="EditorSettings" format=3]
+          [resource]
+          export/android/java_sdk_path = "$JAVA_HOME"
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          EOF
+
+      - name: Validate project and import resources
         run: godot --headless --editor --path . --quit
 
       - name: Export Android debug APK
         run: |
           mkdir -p build
           godot --headless --path . --export-debug "Android" build/EMPIRES-Android-debug.apk
-
-      - name: Verify APK exists
-        run: test -s build/EMPIRES-Android-debug.apk
+          test -s build/EMPIRES-Android-debug.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
