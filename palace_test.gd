@@ -1,7 +1,10 @@
 extends Node3D
 
-# First playable vertical slice: procedural Chola-inspired palace courtyard.
+# Chola-inspired 3D palace vertical slice. Architectural details are artistic reconstruction.
 var player: CharacterBody3D
+var camera_pivot: Node3D
+var camera_yaw := 0.0
+var camera_pitch := -0.24
 var guards: Array[Node3D] = []
 var suspicion := 0.0
 var alarm := false
@@ -9,6 +12,8 @@ var intel_found := false
 var mission_done := false
 var move_vector := Vector2.ZERO
 var joystick_touch := -1
+var camera_touch := -1
+var last_camera_pos := Vector2.ZERO
 var status_label: Label
 var suspicion_bar: ProgressBar
 var message_label: Label
@@ -25,31 +30,70 @@ func _ready() -> void:
 	_build_player()
 	_build_guards()
 	_build_hud()
-	_show_message("Enter the palace, steal the sealed dispatch, then escape.")
+	_show_message("Explore the palace. Find the sealed dispatch and escape.")
+	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 
-func _mat(color: Color) -> StandardMaterial3D:
+func _mat(color: Color, roughness := 0.86, metallic := 0.0) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.albedo_color = color
-	m.roughness = 0.9
+	m.roughness = roughness
+	m.metallic = metallic
 	return m
 
-func _box(parent: Node3D, label: String, pos: Vector3, size: Vector3, color: Color) -> MeshInstance3D:
-	var body := StaticBody3D.new()
-	body.name = label + " Collision"
-	body.position = pos
-	parent.add_child(body)
+func _box(parent: Node3D, label: String, pos: Vector3, size: Vector3, color: Color, collision := true) -> MeshInstance3D:
+	var holder: Node3D = parent
+	if collision:
+		var body := StaticBody3D.new()
+		body.name = label + " Body"
+		body.position = pos
+		parent.add_child(body)
+		holder = body
 	var n := MeshInstance3D.new()
 	n.name = label
 	var mesh := BoxMesh.new()
 	mesh.size = size
 	n.mesh = mesh
 	n.material_override = _mat(color)
-	body.add_child(n)
-	var collision := CollisionShape3D.new()
-	var shape := BoxShape3D.new()
-	shape.size = size
-	collision.shape = shape
-	body.add_child(collision)
+	if collision:
+		holder.add_child(n)
+		var shape := CollisionShape3D.new()
+		var box_shape := BoxShape3D.new()
+		box_shape.size = size
+		shape.shape = box_shape
+		holder.add_child(shape)
+	else:
+		n.position = pos
+		parent.add_child(n)
+	return n
+
+func _cylinder(parent: Node3D, label: String, pos: Vector3, radius: float, height: float, color: Color, sides := 16, collision := false) -> MeshInstance3D:
+	var holder: Node3D = parent
+	if collision:
+		var body := StaticBody3D.new()
+		body.name = label + " Body"
+		body.position = pos
+		parent.add_child(body)
+		holder = body
+	var n := MeshInstance3D.new()
+	n.name = label
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = radius
+	mesh.bottom_radius = radius
+	mesh.height = height
+	mesh.radial_segments = sides
+	n.mesh = mesh
+	n.material_override = _mat(color)
+	if collision:
+		holder.add_child(n)
+		var shape := CollisionShape3D.new()
+		var cs := CylinderShape3D.new()
+		cs.radius = radius
+		cs.height = height
+		shape.shape = cs
+		holder.add_child(shape)
+	else:
+		n.position = pos
+		parent.add_child(n)
 	return n
 
 func _build_world() -> void:
@@ -57,41 +101,111 @@ func _build_world() -> void:
 	var e := Environment.new()
 	e.background_mode = Environment.BG_SKY
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	e.ambient_light_color = Color(0.72, 0.62, 0.46)
-	e.ambient_light_energy = 0.65
+	e.ambient_light_color = Color("#d9c8a7")
+	e.ambient_light_energy = 0.72
 	e.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	e.fog_enabled = true
+	e.fog_light_color = Color("#c7ae88")
+	e.fog_density = 0.004
 	env.environment = e
 	add_child(env)
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-48, -32, 0)
-	sun.light_energy = 1.25
+	sun.light_energy = 1.35
+	sun.shadow_enabled = true
 	add_child(sun)
-	_box(self, "Sandstone Courtyard", Vector3(0,-0.25,0), Vector3(34,0.5,34), Color("#ad8b60"))
-	for x in [-16.0,16.0]:
-		_box(self,"Fortified Wall",Vector3(x,1.4,0),Vector3(0.8,2.8,32),Color("#806044"))
-	for z in [-16.0,16.0]:
-		_box(self,"Fortified Wall",Vector3(0,1.4,z),Vector3(32,2.8,0.8),Color("#806044"))
-	_box(self,"Service Gate Lintel",Vector3(0,2.8,-15.8),Vector3(5,0.5,0.8),Color("#bd985e"))
-	_box(self,"Audience Hall",Vector3(0,0.25,8),Vector3(13,0.5,7),Color("#94704d"))
-	for x in [-5.5,-2.8,0,2.8,5.5]:
-		for z in [5.2,10.5]:
-			_box(self,"Carved Stone Pillar",Vector3(x,1.8,z),Vector3(0.65,3.2,0.65),Color("#d1b17c"))
-	_box(self,"Throne Dais",Vector3(0,0.55,10),Vector3(3.2,0.6,1.8),Color("#76502e"))
-	_box(self,"Throne",Vector3(0,1.35,10.2),Vector3(1.2,1.2,0.8),Color("#b58a36"))
-	_box(self,"Records Chamber",Vector3(-9,1.2,5),Vector3(5,2.4,5),Color("#8a6749"))
-	_box(self,"Garden",Vector3(9,-0.02,-7),Vector3(9,0.12,8),Color("#68764b"))
-	_box(self,"Water Tank",Vector3(9,0.12,-7),Vector3(4,0.2,3),Color("#467d82"))
-	for p in [Vector3(6,0,-10),Vector3(12,0,-10),Vector3(13,0,-4),Vector3(5,0,-4)]:
-		_box(self,"Tree Trunk",p+Vector3(0,0.9,0),Vector3(0.35,1.8,0.35),Color("#69452b"))
-		_box(self,"Tree Canopy",p+Vector3(0,2.1,0),Vector3(1.8,1.2,1.8),Color("#45613c"))
-	_box(self,"Sealed Military Dispatch",Vector3(-9,1.9,5),Vector3(0.65,0.45,0.5),Color("#b63e32"))
+
+	# Broad stone courtyard and perimeter fortification.
+	_box(self, "Granite courtyard", Vector3(0,-0.28,0), Vector3(38,0.55,38), Color("#887b68"))
+	for x in [-18.5,18.5]:
+		_box(self,"Outer stone wall",Vector3(x,2.1,0),Vector3(1.0,4.2,37),Color("#8c7860"))
+	for z in [-18.5,18.5]:
+		_box(self,"Outer stone wall",Vector3(0,2.1,z),Vector3(37,4.2,1.0),Color("#8c7860"))
+	# Stone courses and crenellations.
+	for y in [0.55,3.7]:
+		for x in [-18.5,18.5]:
+			_box(self,"Wall carved course",Vector3(x,y,0),Vector3(1.12,0.18,37),Color("#b19a79"),false)
+		for z in [-18.5,18.5]:
+			_box(self,"Wall carved course",Vector3(0,y,z),Vector3(37,0.18,1.12),Color("#b19a79"),false)
+	for x in range(-16,17,4):
+		_box(self,"Battlement",Vector3(x,4.35,-18.5),Vector3(1.1,0.65,1.0),Color("#927d62"),false)
+		_box(self,"Battlement",Vector3(x,4.35,18.5),Vector3(1.1,0.65,1.0),Color("#927d62"),false)
+
+	# Grand entrance gateway with thick stone jambs, lintel and stepped roof.
+	_box(self,"Gate left pier",Vector3(-3.4,3.0,-17.4),Vector3(1.3,6.0,1.8),Color("#9e8768"))
+	_box(self,"Gate right pier",Vector3(3.4,3.0,-17.4),Vector3(1.3,6.0,1.8),Color("#9e8768"))
+	_box(self,"Gate lintel",Vector3(0,5.9,-17.4),Vector3(8.3,1.0,2.0),Color("#b69a70"))
+	_box(self,"Gate upper tier",Vector3(0,6.8,-17.4),Vector3(6.2,0.8,1.6),Color("#8d7050"))
+	_box(self,"Gate crown",Vector3(0,7.45,-17.4),Vector3(4.5,0.55,1.35),Color("#b49a70"))
+	for x in [-2.2,2.2]:
+		_cylinder(self,"Gateway roundel",Vector3(x,6.0,-16.35),0.34,0.16,Color("#b68b42"),20)
+
+	# Audience hall: raised stone plinth, deep roof, real round columns and capitals.
+	_box(self,"Audience hall plinth",Vector3(0,0.18,8),Vector3(16,0.65,9),Color("#a18c70"))
+	_box(self,"Hall step",Vector3(0,0.48,3.25),Vector3(13,0.35,0.75),Color("#c0a47a"))
+	_box(self,"Hall roof slab",Vector3(0,4.45,8),Vector3(17,0.8,10),Color("#5e5142"))
+	_box(self,"Roof cornice",Vector3(0,4.0,8),Vector3(17.4,0.22,10.4),Color("#b39a73"),false)
+	for x in [-7.0,-3.5,0,3.5,7.0]:
+		for z in [4.0,8.0,12.0]:
+			_cylinder(self,"Carved granite pillar",Vector3(x,2.05,z),0.48,3.7,Color("#c5b397"),20,true)
+			_cylinder(self,"Pillar foot",Vector3(x,0.42,z),0.72,0.34,Color("#9e896b"),20,false)
+			_cylinder(self,"Pillar capital",Vector3(x,3.85,z),0.72,0.38,Color("#b39b77"),20,false)
+			_cylinder(self,"Capital neck",Vector3(x,3.55,z),0.55,0.22,Color("#d0b98f"),20,false)
+	# Carved beam ends and repeating ceiling coffers.
+	for x in range(-7,8,2):
+		_box(self,"Ceiling beam",Vector3(float(x),4.0,8),Vector3(0.16,0.28,9.5),Color("#6b5140"),false)
+	for z in [4.0,12.0]:
+		_box(self,"Hall cross beam",Vector3(0,4.05,z),Vector3(16,0.3,0.22),Color("#6b5140"),false)
+
+	# Royal dais, stairs and throne.
+	_box(self,"Throne dais lower",Vector3(0,0.85,10.8),Vector3(5.2,0.55,2.8),Color("#78614a"))
+	_box(self,"Throne dais upper",Vector3(0,1.22,10.8),Vector3(4.2,0.25,2.2),Color("#b59a70"))
+	for step in range(3):
+		_box(self,"Throne stair",Vector3(0,0.25+step*0.22,8.8+step*0.45),Vector3(3.5-step*0.35,0.22,0.5),Color("#9c8260"))
+	_box(self,"Throne seat",Vector3(0,1.75,11.0),Vector3(1.9,0.35,1.1),Color("#7a3f25"))
+	_box(self,"Throne back",Vector3(0,2.65,11.45),Vector3(2.0,1.65,0.28),Color("#8d4c29"))
+	for x in [-0.85,0.85]:
+		_cylinder(self,"Bronze throne finial",Vector3(x,3.58,11.45),0.16,0.55,Color("#c59a43"),12,false)
+		_cylinder(self,"Throne arm post",Vector3(x,2.05,10.9),0.13,0.75,Color("#c59a43"),12,false)
+
+	# Side chambers, colonnade and stone verandah.
+	_box(self,"Records chamber",Vector3(-11,1.65,6),Vector3(6,3.3,7),Color("#92785b"))
+	_box(self,"Records chamber roof",Vector3(-11,3.45,6),Vector3(6.8,0.5,7.8),Color("#574b3d"))
+	_box(self,"Records door",Vector3(-11,1.2,2.45),Vector3(1.7,2.4,0.18),Color("#4e3528"))
+	for x in [7.5,10.0,12.5]:
+		_cylinder(self,"Verandah pillar",Vector3(x,1.65,-1.0),0.34,3.0,Color("#c2ae8d"),16,true)
+	_box(self,"Verandah roof",Vector3(10,3.25,-1.0),Vector3(6.0,0.45,5.0),Color("#76624c"))
+
+	# Garden, lotus tank, trees and oil lamps.
+	_box(self,"Garden earth",Vector3(10,0.02,-8),Vector3(11,0.18,8),Color("#65704b"))
+	_box(self,"Lotus water tank",Vector3(10,0.16,-8),Vector3(5.0,0.24,3.5),Color("#376f78"))
+	for x in [8.2,9.4,10.8,11.7]:
+		_cylinder(self,"Lotus pad",Vector3(x,0.31,-8),0.38,0.06,Color("#557e4d"),16,false)
+	for p in [Vector3(6,0,-11),Vector3(14,0,-11),Vector3(14,0,-4),Vector3(6,0,-4)]:
+		_cylinder(self,"Tree trunk",p+Vector3(0,1.0,0),0.22,2.0,Color("#5c402a"),10,false)
+		var crown := MeshInstance3D.new()
+		var sphere := SphereMesh.new()
+		sphere.radius = 1.25
+		sphere.height = 2.0
+		crown.mesh = sphere
+		crown.position = p+Vector3(0,2.3,0)
+		crown.material_override = _mat(Color("#3d5d3b"))
+		add_child(crown)
+	for x in [-5.5,5.5]:
+		for z in [-8.0,0.0,14.0]:
+			_cylinder(self,"Stone oil lamp base",Vector3(x,0.35,z),0.34,0.7,Color("#9b8059"),12,false)
+			_cylinder(self,"Bronze lamp bowl",Vector3(x,0.78,z),0.42,0.16,Color("#b78b3e",0.45,0.55),16,false)
+
+	# Dispatch chest near the records chamber.
+	_box(self,"Sealed military dispatch",Vector3(-11,0.75,6),Vector3(0.9,0.75,0.8),Color("#70462c"))
+	_box(self,"Dispatch bronze seal",Vector3(-11,1.18,6),Vector3(0.25,0.08,0.25),Color("#c49a45"),false)
 
 func _build_player() -> void:
 	player = CharacterBody3D.new()
 	player.name = "Spy"
 	var body := MeshInstance3D.new()
 	var capsule := CapsuleMesh.new()
-	capsule.radius = 0.38
+	capsule.radius = 0.34
 	capsule.height = 1.65
 	body.mesh = capsule
 	body.position.y = 0.85
@@ -99,19 +213,23 @@ func _build_player() -> void:
 	player.add_child(body)
 	var collision := CollisionShape3D.new()
 	var shape := CapsuleShape3D.new()
-	shape.radius = 0.38
+	shape.radius = 0.34
 	shape.height = 1.65
 	collision.shape = shape
 	collision.position.y = 0.85
 	player.add_child(collision)
-	player.position = Vector3(0,0,-12)
+	player.position = Vector3(0,0,-11)
 	add_child(player)
+
+	camera_pivot = Node3D.new()
+	camera_pivot.position = Vector3(0,1.35,0)
+	player.add_child(camera_pivot)
 	var camera := Camera3D.new()
-	camera.position = Vector3(0,12,15)
-	camera.rotation_degrees = Vector3(-38,0,0)
+	camera.position = Vector3(0,3.5,7.5)
+	camera.rotation.x = camera_pitch
 	camera.current = true
-	camera.fov = 55
-	player.add_child(camera)
+	camera.fov = 62
+	camera_pivot.add_child(camera)
 
 func _build_guards() -> void:
 	for i in range(4):
@@ -119,13 +237,13 @@ func _build_guards() -> void:
 		g.name = "Palace Guard %d" % (i+1)
 		var visual := MeshInstance3D.new()
 		var mesh := CapsuleMesh.new()
-		mesh.radius = 0.42
+		mesh.radius = 0.36
 		mesh.height = 1.7
 		visual.mesh = mesh
 		visual.position.y = 0.85
-		visual.material_override = _mat(Color("#8e3f32"))
+		visual.material_override = _mat(Color("#843d2e"))
 		g.add_child(visual)
-		g.position = [Vector3(-5,0,-3),Vector3(5,0,1),Vector3(0,0,12),Vector3(-12,0,0)][i]
+		g.position = [Vector3(-5,0,-3),Vector3(5,0,1),Vector3(0,0,13),Vector3(-14,0,0)][i]
 		g.set_meta("origin",g.position)
 		g.set_meta("phase",float(i)*1.7)
 		add_child(g)
@@ -137,15 +255,16 @@ func _build_hud() -> void:
 	var root := Control.new()
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_PASS
+	root.gui_input.connect(_on_camera_input)
 	layer.add_child(root)
 	var top := PanelContainer.new()
 	top.set_anchors_preset(Control.PRESET_TOP_WIDE)
-	top.offset_bottom = 88
+	top.offset_bottom = 72
 	root.add_child(top)
 	var v := VBoxContainer.new()
 	top.add_child(v)
 	status_label = Label.new()
-	status_label.text = "EMPIRES  •  THΑΝJAVUR | DISGUISE: TRADER"
+	status_label.text = "EMPIRES  •  THANJAVUR | TRADER"
 	status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(status_label)
 	suspicion_bar = ProgressBar.new()
@@ -155,17 +274,17 @@ func _build_hud() -> void:
 	message_label = Label.new()
 	message_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	message_label.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	message_label.offset_top = 96
+	message_label.offset_top = 80
 	message_label.offset_left = 10
 	message_label.offset_right = -10
 	root.add_child(message_label)
 	var controls := HBoxContainer.new()
 	controls.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	controls.offset_top = -88
-	controls.add_theme_constant_override("separation",6)
+	controls.offset_top = -82
+	controls.add_theme_constant_override("separation",8)
 	root.add_child(controls)
 	joystick_pad = Control.new()
-	joystick_pad.custom_minimum_size = Vector2(100,82)
+	joystick_pad.custom_minimum_size = Vector2(150,110)
 	joystick_pad.gui_input.connect(_on_joystick_input)
 	controls.add_child(joystick_pad)
 	var spacer := Control.new()
@@ -173,10 +292,10 @@ func _build_hud() -> void:
 	controls.add_child(spacer)
 	_make_button("TAKE",controls,_on_interact)
 	hide_button = _make_button("HIDE",controls,_on_hide)
-	run_button = _make_button("WALK",controls,_on_run)
+	run_button = _make_button("RUN",controls,_on_run)
 	disguise_button = _make_button("TRADER",controls,_on_disguise)
 	var hint := Label.new()
-	hint.text = "Drag left pad to move • WASD / arrows also work"
+	hint.text = "LEFT: MOVE  •  RIGHT: DRAG TO ROTATE CAMERA"
 	hint.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	hint.offset_top = -112
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -185,7 +304,7 @@ func _build_hud() -> void:
 func _make_button(caption: String, parent: Node, callback: Callable) -> Button:
 	var b := Button.new()
 	b.text = caption
-	b.custom_minimum_size = Vector2(70,62)
+	b.custom_minimum_size = Vector2(84,68)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.pressed.connect(callback)
 	parent.add_child(b)
@@ -203,7 +322,21 @@ func _on_joystick_input(event: InputEvent) -> void:
 		_update_stick(event.position)
 
 func _update_stick(pos: Vector2) -> void:
-	move_vector = ((pos-joystick_pad.size*0.5)/Vector2(45,36)).limit_length(1.0)
+	move_vector = ((pos-joystick_pad.size*0.5)/Vector2(60,48)).limit_length(1.0)
+
+func _on_camera_input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch:
+		if event.pressed and event.position.x > get_viewport().get_visible_rect().size.x * 0.42:
+			camera_touch = event.index
+			last_camera_pos = event.position
+		elif not event.pressed and event.index == camera_touch:
+			camera_touch = -1
+	elif event is InputEventScreenDrag and event.index == camera_touch:
+		var delta_pos: Vector2 = event.position - last_camera_pos
+		last_camera_pos = event.position
+		camera_yaw -= delta_pos.x * 0.008
+		camera_pitch = clampf(camera_pitch - delta_pos.y * 0.003, -0.65, 0.08)
+		camera_pivot.rotation = Vector3(camera_pitch, camera_yaw, 0)
 
 func _physics_process(delta: float) -> void:
 	if player == null:
@@ -211,57 +344,50 @@ func _physics_process(delta: float) -> void:
 	var input := move_vector if joystick_touch != -1 else Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
 	if input.length() > 1.0:
 		input = input.normalized()
-	var speed := 2.8 if is_hidden else (6.0 if is_running else 4.2)
-	player.velocity.x = input.x * speed
-	player.velocity.z = input.y * speed
+	var speed := 2.4 if is_hidden else (6.0 if is_running else 4.0)
+	var direction := Vector3(input.x,0,input.y).rotated(Vector3.UP,camera_yaw)
+	player.velocity.x = direction.x * speed
+	player.velocity.z = direction.z * speed
 	player.move_and_slide()
-	player.position.x = clampf(player.position.x, -14.5, 14.5)
-	player.position.z = clampf(player.position.z, -14.5, 14.5)
+	player.position.x = clampf(player.position.x, -16.5, 16.5)
+	player.position.z = clampf(player.position.z, -16.5, 16.5)
+	if direction.length_squared() > 0.02:
+		player.rotation.y = lerp_angle(player.rotation.y, atan2(-direction.x,-direction.z), delta*8.0)
 
 	var nearest_guard := INF
 	for i in range(guards.size()):
 		var g := guards[i]
 		var phase: float = g.get_meta("phase")
 		var origin: Vector3 = g.get_meta("origin")
-		var next_position := origin + Vector3(
-			sin(Time.get_ticks_msec() / 1800.0 + phase) * 2.2,
-			0,
-			cos(Time.get_ticks_msec() / 2400.0 + phase) * 1.8
-		)
-		var patrol_direction := next_position - g.position
+		var next_position := origin + Vector3(sin(Time.get_ticks_msec()/1800.0+phase)*2.2,0,cos(Time.get_ticks_msec()/2400.0+phase)*1.8)
+		var patrol_direction := next_position-g.position
 		g.position = next_position
 		if patrol_direction.length_squared() > 0.001:
-			g.look_at(g.position + patrol_direction, Vector3.UP)
-		nearest_guard = minf(nearest_guard, player.global_position.distance_to(g.global_position))
-
-	# Update suspicion once per frame, not once for every nearby guard.
+			g.look_at(g.position+patrol_direction,Vector3.UP)
+		nearest_guard = minf(nearest_guard,player.global_position.distance_to(g.global_position))
 	var detection_radius := 3.0 if is_hidden else (6.5 if is_running else 5.0)
 	if nearest_guard < detection_radius and not mission_done:
 		var rate := 1.5 if disguise == "Trader" else 3.0
-		if is_running:
-			rate *= 1.8
-		suspicion = minf(100.0, suspicion + delta * rate)
+		if is_running: rate *= 1.8
+		suspicion = minf(100.0,suspicion+delta*rate)
 	else:
-		suspicion = maxf(0.0, suspicion - delta * 1.2)
+		suspicion = maxf(0.0,suspicion-delta*1.2)
 	if suspicion >= 100.0 and not alarm:
 		alarm = true
 		_show_message("ALARM! Guards have identified you. Escape!")
-	if not intel_found and player.global_position.distance_to(Vector3(-9, 0, 5)) < 2.2:
+	if not intel_found and player.global_position.distance_to(Vector3(-11,0,6)) < 2.5:
 		_show_message("Dispatch located. Press TAKE to collect.")
-	if intel_found and player.global_position.distance_to(Vector3(0, 0, -14)) < 2.5 and not mission_done:
+	if intel_found and player.global_position.distance_to(Vector3(0,0,-16)) < 2.5 and not mission_done:
 		mission_done = true
 		_show_message("MISSION COMPLETE — dispatch secured!")
 	suspicion_bar.value = suspicion
-	status_label.text = "EMPIRES • %s • ALERT: %s" % [
-		disguise.to_upper(),
-		"ALARM" if alarm else ("SUSPICIOUS" if suspicion > 35.0 else "CALM")
-	]
+	status_label.text = "EMPIRES • %s • ALERT: %s" % [disguise.to_upper(),"ALARM" if alarm else ("SUSPICIOUS" if suspicion>35.0 else "CALM")]
 
 func _on_interact() -> void:
-	if player.global_position.distance_to(Vector3(-9,0,5)) < 3.0 and not intel_found:
+	if player.global_position.distance_to(Vector3(-11,0,6)) < 3.0 and not intel_found:
 		intel_found = true
-		_show_message("INTEL COLLECTED. Escape through the northern service gate.")
-	elif player.global_position.distance_to(Vector3(0,0,-14)) < 3.0 and intel_found:
+		_show_message("INTEL COLLECTED. Escape through the entrance gate.")
+	elif player.global_position.distance_to(Vector3(0,0,-16)) < 3.0 and intel_found:
 		mission_done = true
 		_show_message("MISSION COMPLETE!")
 	else:
