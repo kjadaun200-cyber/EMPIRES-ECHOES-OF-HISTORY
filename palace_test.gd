@@ -226,7 +226,7 @@ func _build_player() -> void:
 	player.add_child(camera_pivot)
 	var camera := Camera3D.new()
 	camera.position = Vector3(0,3.5,7.5)
-	camera.rotation.x = camera_pitch
+	camera.rotation.x = 0.0
 	camera.current = true
 	camera.fov = 62
 	camera_pivot.add_child(camera)
