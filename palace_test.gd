@@ -6,6 +6,8 @@ var camera_pivot: Node3D
 var camera_yaw := 0.0
 var camera_pitch := -0.24
 var guards: Array[Node3D] = []
+var player_limbs: Array[Node3D] = []
+var walk_clock := 0.0
 var suspicion := 0.0
 var alarm := false
 var intel_found := false
@@ -196,6 +198,15 @@ func _build_world() -> void:
 			_cylinder(self,"Stone oil lamp base",Vector3(x,0.35,z),0.34,0.7,Color("#9b8059"),12,false)
 			_cylinder(self,"Bronze lamp bowl",Vector3(x,0.78,z),0.42,0.16,Color("#b78b3e",0.45,0.55),16,false)
 
+	# Additional carved wall pilasters and paving joints for richer depth.
+	for side in [-1.0, 1.0]:
+		for z in range(-14, 15, 4):
+			_box(self,"Carved wall pilaster",Vector3(side*17.86,2.0,float(z)),Vector3(0.22,3.5,0.48),Color("#b39b78"),false)
+			_box(self,"Pilaster capital",Vector3(side*17.86,3.78,float(z)),Vector3(0.52,0.2,0.72),Color("#c3a77e"),false)
+	for x in range(-16,17,2):
+		_box(self,"Stone paving joint",Vector3(float(x),0.004,0),Vector3(0.035,0.01,36),Color("#6f6658"),false)
+	for z in range(-16,17,2):
+		_box(self,"Stone paving joint",Vector3(0,0.005,float(z)),Vector3(36,0.01,0.035),Color("#6f6658"),false)
 	# Dispatch chest near the records chamber.
 	_box(self,"Sealed military dispatch",Vector3(-11,0.75,6),Vector3(0.9,0.75,0.8),Color("#70462c"))
 	_box(self,"Dispatch bronze seal",Vector3(-11,1.18,6),Vector3(0.25,0.08,0.25),Color("#c49a45"),false)
@@ -211,6 +222,25 @@ func _build_player() -> void:
 	body.position.y = 0.85
 	body.material_override = _mat(Color("#304c59"))
 	player.add_child(body)
+	# Simple articulated limbs make the placeholder character visibly animate.
+	for limb_data in [
+		[Vector3(-0.22, 1.18, 0.0), Color("#8c5d43")],
+		[Vector3(0.22, 1.18, 0.0), Color("#8c5d43")],
+		[Vector3(-0.16, 0.42, 0.0), Color("#493d32")],
+		[Vector3(0.16, 0.42, 0.0), Color("#493d32")]
+	]:
+		var pivot := Node3D.new()
+		pivot.position = limb_data[0]
+		player.add_child(pivot)
+		var limb := MeshInstance3D.new()
+		var limb_mesh := CapsuleMesh.new()
+		limb_mesh.radius = 0.12 if player_limbs.size() < 2 else 0.15
+		limb_mesh.height = 0.62
+		limb.mesh = limb_mesh
+		limb.position.y = -0.28
+		limb.material_override = _mat(limb_data[1])
+		pivot.add_child(limb)
+		player_limbs.append(pivot)
 	var collision := CollisionShape3D.new()
 	var shape := CapsuleShape3D.new()
 	shape.radius = 0.34
@@ -353,6 +383,13 @@ func _physics_process(delta: float) -> void:
 	player.position.z = clampf(player.position.z, -16.5, 16.5)
 	if direction.length_squared() > 0.02:
 		player.rotation.y = lerp_angle(player.rotation.y, atan2(-direction.x,-direction.z), delta*8.0)
+		walk_clock += delta * (8.0 if is_running else 5.2)
+	var swing := sin(walk_clock) * (0.58 if direction.length_squared() > 0.02 and not is_hidden else 0.025)
+	if player_limbs.size() == 4:
+		player_limbs[0].rotation.x = swing
+		player_limbs[1].rotation.x = -swing
+		player_limbs[2].rotation.x = -swing
+		player_limbs[3].rotation.x = swing
 
 	var nearest_guard := INF
 	for i in range(guards.size()):
