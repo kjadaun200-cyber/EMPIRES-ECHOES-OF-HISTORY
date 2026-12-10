@@ -22,6 +22,7 @@ var message_label: Label
 var hide_button: Button
 var run_button: Button
 var disguise_button: Button
+var replay_button: Button
 var joystick_pad: Control
 var is_hidden := false
 var is_running := false
@@ -222,6 +223,30 @@ func _build_player() -> void:
 	body.position.y = 0.85
 	body.material_override = _mat(Color("#304c59"))
 	player.add_child(body)
+	# Head, wrapped turban and waist sash give the placeholder a readable Chola-era silhouette.
+	var head := MeshInstance3D.new()
+	var head_mesh := SphereMesh.new()
+	head_mesh.radius = 0.22
+	head_mesh.height = 0.44
+	head.mesh = head_mesh
+	head.position = Vector3(0,1.78,0)
+	head.material_override = _mat(Color("#9b6a4c"))
+	player.add_child(head)
+	var turban := MeshInstance3D.new()
+	var turban_mesh := SphereMesh.new()
+	turban_mesh.radius = 0.25
+	turban_mesh.height = 0.2
+	turban.mesh = turban_mesh
+	turban.position = Vector3(0,1.98,0)
+	turban.material_override = _mat(Color("#b68b45"))
+	player.add_child(turban)
+	var sash := MeshInstance3D.new()
+	var sash_mesh := BoxMesh.new()
+	sash_mesh.size = Vector3(0.58,0.12,0.39)
+	sash.mesh = sash_mesh
+	sash.position = Vector3(0,1.05,-0.015)
+	sash.material_override = _mat(Color("#9a3e2f"))
+	player.add_child(sash)
 	# Simple articulated limbs make the placeholder character visibly animate.
 	for limb_data in [
 		[Vector3(-0.22, 1.18, 0.0), Color("#8c5d43")],
@@ -324,6 +349,8 @@ func _build_hud() -> void:
 	hide_button = _make_button("HIDE",controls,_on_hide)
 	run_button = _make_button("RUN",controls,_on_run)
 	disguise_button = _make_button("TRADER",controls,_on_disguise)
+	replay_button = _make_button("REPLAY",controls,_on_replay)
+	replay_button.visible = false
 	var hint := Label.new()
 	hint.text = "LEFT: MOVE  •  RIGHT: DRAG TO ROTATE CAMERA"
 	hint.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
@@ -416,7 +443,8 @@ func _physics_process(delta: float) -> void:
 		_show_message("Dispatch located. Press TAKE to collect.")
 	if intel_found and player.global_position.distance_to(Vector3(0,0,-16)) < 2.5 and not mission_done:
 		mission_done = true
-		_show_message("MISSION COMPLETE — dispatch secured!")
+		replay_button.visible = true
+		_show_message("MISSION COMPLETE — dispatch secured! Press REPLAY for another run.")
 	suspicion_bar.value = suspicion
 	status_label.text = "EMPIRES • %s • ALERT: %s" % [disguise.to_upper(),"ALARM" if alarm else ("SUSPICIOUS" if suspicion>35.0 else "CALM")]
 
@@ -426,9 +454,31 @@ func _on_interact() -> void:
 		_show_message("INTEL COLLECTED. Escape through the entrance gate.")
 	elif player.global_position.distance_to(Vector3(0,0,-16)) < 3.0 and intel_found:
 		mission_done = true
-		_show_message("MISSION COMPLETE!")
+		replay_button.visible = true
+		_show_message("MISSION COMPLETE! Press REPLAY for another run.")
 	else:
 		_show_message("Nothing to interact with nearby.")
+
+func _on_replay() -> void:
+	player.position = Vector3(0,0,-11)
+	player.velocity = Vector3.ZERO
+	camera_yaw = 0.0
+	camera_pitch = -0.24
+	camera_pivot.rotation = Vector3(camera_pitch,camera_yaw,0)
+	intel_found = false
+	mission_done = false
+	alarm = false
+	suspicion = 0.0
+	is_hidden = false
+	is_running = false
+	disguise = "Trader"
+	hide_button.text = "HIDE"
+	run_button.text = "RUN"
+	disguise_button.text = "TRADER"
+	replay_button.visible = false
+	for g in guards:
+		g.position = g.get_meta("origin")
+	_show_message("New run started. Find the sealed dispatch and escape.")
 
 func _on_hide() -> void:
 	is_hidden = not is_hidden
