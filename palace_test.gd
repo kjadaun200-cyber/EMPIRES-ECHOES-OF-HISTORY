@@ -252,44 +252,21 @@ func _build_sahyadri_backdrop() -> void:
 	], Color("#405c45"))
 
 func _add_mountain_layer(layer_name: String, depth: float, base_y: float, peaks: Array, tint: Color) -> void:
-	var surface := SurfaceTool.new()
-	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for peak in peaks:
-		var center_x: float = peak.x
-		var peak_y: float = peak.y
-		var half_width: float = peak.z * 0.5
-		var front_left := Vector3(center_x - half_width, base_y, depth)
-		var front_right := Vector3(center_x + half_width, base_y, depth)
-		var back_left := Vector3(center_x - half_width, base_y, depth - 5.0)
-		var back_right := Vector3(center_x + half_width, base_y, depth - 5.0)
-		var apex_front := Vector3(center_x, peak_y, depth)
-		var apex_back := Vector3(center_x, peak_y, depth - 5.0)
-		surface.add_vertex(front_left)
-		surface.add_vertex(apex_front)
-		surface.add_vertex(front_right)
-		surface.add_vertex(back_right)
-		surface.add_vertex(apex_back)
-		surface.add_vertex(back_left)
-		surface.add_vertex(front_left)
-		surface.add_vertex(back_left)
-		surface.add_vertex(apex_front)
-		surface.add_vertex(front_right)
-		surface.add_vertex(apex_front)
-		surface.add_vertex(back_right)
-		surface.add_vertex(front_left)
-		surface.add_vertex(back_left)
-		surface.add_vertex(front_right)
-		surface.add_vertex(front_right)
-		surface.add_vertex(back_left)
-		surface.add_vertex(back_right)
-	surface.generate_normals()
-	var ridge := MeshInstance3D.new()
-	ridge.name = layer_name
-	ridge.mesh = surface.commit()
-	var material := _mat(tint, 1.0)
-	material.cull_mode = BaseMaterial3D.CULL_DISABLED
-	ridge.material_override = material
-	add_child(ridge)
+	# Use built-in PrismMesh resources rather than SurfaceTool-generated meshes.
+	# This avoids empty/invalid procedural surfaces on the headless Android CI renderer.
+	for index in range(peaks.size()):
+		var peak: Vector3 = peaks[index]
+		var mountain := MeshInstance3D.new()
+		mountain.name = "%s %02d" % [layer_name, index + 1]
+		var prism := PrismMesh.new()
+		prism.size = Vector3(peak.z, maxf(peak.y - base_y, 1.0), 5.0)
+		mountain.mesh = prism
+		mountain.position = Vector3(peak.x, base_y + (peak.y - base_y) * 0.5, depth - 2.5)
+		var material := _mat(tint, 1.0)
+		material.cull_mode = BaseMaterial3D.CULL_DISABLED
+		mountain.material_override = material
+		add_child(mountain)
+		assert(mountain.mesh != null, "EMPIRES smoke test: mountain mesh missing")
 
 func _wildlife_sphere(parent: Node3D, label: String, pos: Vector3, scale_value: Vector3, color: Color) -> MeshInstance3D:
 	var part := MeshInstance3D.new()
