@@ -32,6 +32,25 @@ These are work areas, not newly created committees or claims of hired human staf
 - **Blender:** create/edit the period-specific clothing, props, mesh cleanup, retargeting and GLB export.
 - Do not accept an asset only because it is free: check licence, provenance, mesh/rig quality, texture size, scale, mobile performance and historical fit. Keep an asset register with source URL, licence, creator and imported filename.
 
+## Outdoor reference photography and art direction
+
+- Keep the natural Raigad skyline, Sahyadri ridges, valley depth, monsoon cloud and forest canopy visually grounded in real-world references.
+- Do **not** copy Google Maps/Google Earth tiles, satellite screenshots or Street View photos into the game, and do not derive game terrain meshes from those materials. Google's published terms prohibit exporting/storing Maps content outside its services and creating terrain/models from it. Use Maps only within its permitted map experience; use separately licensed photographs and independently created game terrain for the game.
+- Candidate reference photograph: “Heaven's view from Raigad Fort” by Rajalakshendra, CC BY-SA 4.0 (clouds over surrounding mountains): https://commons.wikimedia.org/wiki/File:Heaven%27s_view_from_Raigad_Fort.jpg
+- Candidate reference photograph: “View from Raigad fort” by Mrunal45, CC BY-SA 4.0: https://commons.wikimedia.org/wiki/File:View_from_Raigad_fort.jpg
+- These are **reference candidates only**. Before importing any photo as a game texture/background, record author, exact licence, source URL, required attribution and any ShareAlike obligations in an asset register. No photograph has been imported into the APK by this commit.
+- Keep the environment natural and weather-rich; polish the fort/palace surfaces and presentation without turning the outdoor landscape into a modern city or making the fort look like a ruin-only attraction. Interior reconstruction should look maintained and playable while retaining period-appropriate materials.
+
+## Mobile traversal controls
+
+- Left virtual joystick: move in four directions.
+- Right-side touch drag: rotate the third-person camera.
+- RUN: hold/toggle faster movement; HIDE: low-profile stealth state; TAKE: contextual interaction.
+- JUMP: short jump when grounded.
+- CLIMB appears only near the marked cliff face. Tap CLIMB to latch on; move the left joystick UP to climb and LEFT/RIGHT to traverse; tap LET GO to release.
+- The current climbing route is a **prototype interaction blockout**, not a finished hand-animated climbing system. The spy's arms have a placeholder climbing pose; replace it with a properly rigged character and hand/foot IK before calling it production-ready.
+- Free-Fire-inspired ergonomics means familiar mobile placement and touch response, not copying its copyrighted UI/art. Keep controls adjustable and test one-handed/two-handed layouts on the target Android phone.
+
 ## Acceptance gates for this milestone
 
 - One believable Maratha-era spy character/NPC with a working rig and idle/walk/run clips; not procedural capsule limbs.
