@@ -354,15 +354,15 @@ func _build_hud() -> void:
 	joystick_pad.custom_minimum_size = Vector2(150,110)
 	joystick_pad.gui_input.connect(_on_joystick_input)
 	controls.add_child(joystick_pad)
-	climb_button = _make_button("CLIMB",controls,_on_climb)
-	climb_button.visible = false
-	jump_button = _make_button("JUMP",controls,_on_jump)
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	controls.add_child(spacer)
 	_make_button("TAKE",controls,_on_interact)
 	hide_button = _make_button("HIDE",controls,_on_hide)
 	run_button = _make_button("RUN",controls,_on_run)
+	jump_button = _make_button("JUMP",controls,_on_jump)
+	climb_button = _make_button("CLIMB",controls,_on_climb)
+	climb_button.visible = false
 	disguise_button = _make_button("TRADER",controls,_on_disguise)
 	replay_button = _make_button("REPLAY",controls,_on_replay)
 	replay_button.visible = false
