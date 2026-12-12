@@ -1,38 +1,57 @@
-# Prototype Workstreams — Spy + Thanjavur Palace
+# Maratha Empire — First Playable Slice
 
-This is a small, quality-first vertical slice. Do not expand the whole empire map yet.
+Small, quality-first milestone. Do not expand the whole empire map yet.
 
-## Four specialist workstreams (AI-assisted roles, not hired human staff)
+## Project separation and existing teams
+- This repository is **EMPIRES World Game** only.
+- **EMPIRES Trading AI** remains a separate repository and is not part of this game.
+- Preserve the user's two existing committees/boards and their assignments. Do not rename, delete, recreate or merge them.
+- The repository view currently exposes one branch (main), no GitHub issues, and no committee names in tracked files. The GitHub Projects/committee board itself was not visible through this repository view, so its membership has not been altered.
 
-1. **Historical research & provenance:** verify scene elements against ASI, UNESCO, IGNCA, inscriptions and government sources. Tag each as VERIFIED / RECONSTRUCTION / SPECULATION. Never present the surviving later Thanjavur Palace as Rajaraja I's 11th-century palace.
-2. **Character art & animation:** replace capsule placeholder with one South Indian male spy silhouette for c.1009–1010 CE; realistic proportions, period-informed wrapped lower garment and upper cloth, hair/headwear only where evidence supports it, rigged skeleton, idle/walk/run/crouch. Import GLB/glTF. Keep mobile LOD and compressed textures for Android 9 / 4 GB RAM.
-3. **Environment art & lighting:** one compact courtyard and one interior hall/room only. Use documented Chola-period stonework and architecture. Do not copy later Nayak/Maratha frescoes into an 11th-century scene as if contemporary. Use PBR stone/wood/cloth/ground and mobile-friendly lighting.
-4. **Gameplay engineering & QA:** landscape touch controls, third-person camera, movement, crouch/disguise and one complete objective. Check collision, camera clipping, UI, frame pacing, memory, APK export and install. Each change: headless Godot validation -> Android export -> logs/artifact inspection -> device test.
+## Four work areas inside the existing organisation
+These are work areas, not newly created committees or claims of hired human staff:
+1. **History & site research:** ASI, UNESCO, Government of Maharashtra, inscriptions, excavation/conservation records. Tag VERIFIED / RECONSTRUCTION / SPECULATION.
+2. **Character & animation:** one realistic Maratha-era spy character/NPC, period-informed clothes, rigged skeleton, idle/walk/run/crouch; use GLB/glTF and mobile LOD.
+3. **Fort & environment art:** one compact Raigad approach/courtyard/bazaar/durbar slice, PBR stone/ground/wood/cloth, fort terrain, one small interior.
+4. **Gameplay, language & QA:** Raja remains the core player character; Raja dialogue/UI plan supports Marathi, Hindi and English. Preserve landscape touch movement and camera orbit. Validate collisions, UI, frame pacing, memory, import, Android export and actual device install separately.
 
-## Historical baseline
+## Historical baseline — Raigad, c.1674 CE
 
-- **VERIFIED:** Rajaraja I's Brihadisvara (Rajesvara/Peruvudaiyar) temple at Thanjavur dates to the early 11th century and was consecrated around 1009–1010 CE. Inscriptions, granite construction, Dravida form, enclosure and gateways are strong visual evidence.
-- **VERIFIED:** Government descriptions place the surviving Thanjavur Palace complex's walls in the 14th century and associate its construction with Nayaks and Marathas. It is not a preserved interior of Rajaraja I's palace.
-- **RECONSTRUCTION:** An 11th-century royal administrative compound can be interpreted from contemporary Chola evidence, inscriptions, sculpture, temple/court context and comparative South Indian architecture.
-- **SPECULATION:** Exact palace room plans, private chambers, furniture placement, spy routes, guard uniforms and many interior finishes without a primary source.
+- **VERIFIED:** Raigad was renovated by Chhatrapati Shivaji Maharaj and made the Maratha capital in 1674 CE. The coronation was held there on 6 June 1674. Sources: Government of India PIB and Raigad District administration.
+- **VERIFIED:** The fort's documented landmarks include Maha Darwaza, Nagarkhana Darwaja, the durbar/simhasana area, Bazar Peth, Jagadishwar temple, Gangasagar lake/tank and Hirakani Buruj.
+- **VERIFIED:** ASI conservation/excavation reporting identifies residential and administrative wadas and work on Maha Darwaza, Simhasana, Nagarkhana, Jagadishwar temple, Bazar Peth, water-tank walls, Palki/Meena Darwaza and Ashtapradhanwada.
+- **RECONSTRUCTION:** A compact walkable durbar or wada interior can be interpreted from the documented remains, period construction methods and comparable Maratha-era evidence.
+- **SPECULATION:** Exact room-by-room palace layouts, missing elevations, furniture, private chambers, spy passages, exact clothing details without a direct source, and the exact original throne appearance. The present-day throne is described as a replica; do not model the replica as certain original evidence.
 
-## Free asset pipeline to evaluate (check and preserve each item's own licence)
+## Free-first asset pipeline (check every downloaded asset)
 
-- **Poly Haven:** realistic PBR textures, HDRIs and props; CC0. Useful for stone, wood and lighting, not a period-correct character source.
-- **ambientCG:** realistic PBR materials and HDRIs; CC0.
-- **3D Valley library:** lists CC0 models, textures, HDRIs and animations; preserve each downloaded item's source/license record.
-- **Mixamo:** rigging/animation tests and humanoid clips; free with Adobe account, but do not redistribute Mixamo assets as a standalone pack.
-- **Quaternius / KayKit / Kenney:** useful for rig/animation pipeline tests, but much of the art is stylised/low-poly, not final realistic art.
-- **Sketchfab / marketplaces:** only use individual models with licences that permit intended game use; reject NC, ND or unclear licences.
+- **Poly Haven:** CC0 HDRIs, PBR textures and models; strong candidate for realistic stone, rock, ground, timber and lighting materials.
+- **ambientCG:** CC0 PBR materials, models and HDRIs; suitable for ground/stone/wall/wood maps.
+- **3D Valley:** CC0 game models, textures, HDRIs and animations in GLB/FBX formats. Select realistic items only; many library assets are stylised. Do not scrape/copy the library itself.
+- **Mixamo:** free with an Adobe ID; Adobe says characters/animations can be used royalty-free in video games. Use for humanoid rigging and walk/run clips; check current terms before release.
+- **Blender:** create/edit the period-specific clothing, props, mesh cleanup, retargeting and GLB export.
+- Do not accept an asset only because it is free: check licence, provenance, mesh/rig quality, texture size, scale, mobile performance and historical fit. Keep an asset register with source URL, licence, creator and imported filename.
 
-## Acceptance gates
+## Acceptance gates for this milestone
 
-- One imported rigged spy model with working idle, walk and run clips (not procedural capsule limbs).
-- One detailed courtyard exterior and one believable interior with PBR materials.
-- Camera orbit and movement work in landscape touch mode.
-- No missing textures, broken animations, collision holes or parser errors.
-- Android build succeeds. Vivo Android 9 performance stays **UNTESTED** until the user installs and tests it.
+- One believable Maratha-era spy character/NPC with a working rig and idle/walk/run clips; not procedural capsule limbs.
+- A compact Raigad outdoor slice with terrain, Maha Darwaza/fort-wall language and a small bazaar/courtyard route.
+- One durbar/wada interior clearly labelled as reconstruction where the exact plan is unknown.
+- Raja dialogue data supports Marathi, Hindi and English; audio voice lines are not claimed complete until all three are recorded or generated, reviewed and integrated.
+- Landscape camera orbit and touch movement work; no missing textures, broken animations, parser errors or collision holes.
+- Android CI export succeeds. Vivo Android 9 performance remains UNTESTED until installed and checked on the actual phone.
 
-## Out of scope for this pass
+## Historical references
+- UNESCO, Maratha Military Landscapes: https://whc.unesco.org/en/list/1739
+- Government of India PIB, Raigad Fort conservation/excavation and ASI work (19 Dec 2024): https://www.pib.gov.in/Pressreleaseshare.aspx?PRID=2086005&lang=2&reg=48
+- Raigad District Government, Forts in Raigad: https://raigad.gov.in/en/tourist-place/forts-in-raigad/
+- Government of India PIB, Raigad history and Shivaji's coronation: https://www.pib.gov.in/FeaturesDeatils.aspx?ModuleId=2&NoteId=153371&lang=1&reg=3
 
-Trading algorithms, stock-market data pipelines, multiplayer, a large open world, ten NPC factions and photorealistic reconstruction of an entire palace. Keep trading-model work in the separate EMPIRES Trading AI project.
+## Asset references
+- Poly Haven CC0 licence: https://polyhaven.com/license
+- ambientCG CC0 licence: https://docs.ambientcg.com/license/
+- 3D Valley CC0 asset library: https://3dvalley.com/library
+- Adobe Mixamo FAQ: https://helpx.adobe.com/creative-cloud/faq/mixamo-faq.html
+
+## Out of scope for this first slice
+Trading algorithms, market data, the full Maharashtra map, multiplayer, a complete open world, and a fully modelled entire fort. Those remain later phases.
