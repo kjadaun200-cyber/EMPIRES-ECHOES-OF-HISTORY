@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "note": "Starter fictional game dialogue for the Raja. Text localization only; no voice audio is integrated yet. Have Marathi language reviewers check phrasing before release.",
+  "default_language": "mr",
+  "supported_languages": ["mr", "hi", "en"],
+  "lines": {
+    "raja_welcome": {
+      "mr": "स्वराज्यात तुमचे स्वागत आहे.",
+      "hi": "स्वराज्य में आपका स्वागत है।",
+      "en": "Welcome to Swarajya."
+    },
+    "raja_order_ready": {
+      "mr": "आज्ञा द्या. मी ऐकतो आहे.",
+      "hi": "आज्ञा दीजिए। मैं सुन रहा हूँ।",
+      "en": "Give your command. I am listening."
+    }
+  },
+  "voice_assets": {
+    "mr": null,
+    "hi": null,
+    "en": null
+  }
+}
