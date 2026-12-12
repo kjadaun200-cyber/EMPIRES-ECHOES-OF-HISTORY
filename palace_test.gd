@@ -24,6 +24,7 @@ var run_button: Button
 var disguise_button: Button
 var replay_button: Button
 var climb_button: Button
+var jump_button: Button
 var is_climbing := false
 var climb_available := false
 var joystick_pad: Control
@@ -355,6 +356,7 @@ func _build_hud() -> void:
 	controls.add_child(joystick_pad)
 	climb_button = _make_button("CLIMB",controls,_on_climb)
 	climb_button.visible = false
+	jump_button = _make_button("JUMP",controls,_on_jump)
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	controls.add_child(spacer)
@@ -415,6 +417,7 @@ func _physics_process(delta: float) -> void:
 	climb_available = absf(player.position.x) < 8.5 and player.position.z < -26.0 and player.position.z > -29.5 and player.position.y < 2.5
 	climb_button.visible = climb_available or is_climbing
 	if is_climbing:
+		jump_button.visible = false
 		if input.length() > 1.0:
 			input = input.normalized()
 		player.velocity = Vector3(input.x * 1.55, -input.y * 2.15, 0.0)
@@ -431,10 +434,15 @@ func _physics_process(delta: float) -> void:
 		return
 	if input.length() > 1.0:
 		input = input.normalized()
+	jump_button.visible = true
 	var speed := 2.4 if is_hidden else (6.0 if is_running else 4.0)
 	var direction := Vector3(input.x,0,input.y).rotated(Vector3.UP,camera_yaw)
 	player.velocity.x = direction.x * speed
 	player.velocity.z = direction.z * speed
+	if not player.is_on_floor():
+		player.velocity.y -= 18.0 * delta
+	else:
+		player.velocity.y = 0.0
 	player.move_and_slide()
 	player.position.x = clampf(player.position.x, -16.5, 16.5)
 	player.position.z = clampf(player.position.z, -33.0, 16.5)
@@ -497,6 +505,9 @@ func _on_replay() -> void:
 	camera_pivot.rotation = Vector3(camera_pitch,camera_yaw,0)
 	intel_found = false
 	mission_done = false
+	is_climbing = false
+	climb_button.text = "CLIMB"
+	jump_button.visible = true
 	alarm = false
 	suspicion = 0.0
 	is_hidden = false
@@ -510,6 +521,11 @@ func _on_replay() -> void:
 		g.position = g.get_meta("origin")
 	_show_message("New run started. Find the sealed dispatch and escape.")
 
+
+
+func _on_jump() -> void:
+	if not is_climbing and player.is_on_floor():
+		player.velocity.y = 5.6
 
 func _on_climb() -> void:
 	if is_climbing:
