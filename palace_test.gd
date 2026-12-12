@@ -4,7 +4,7 @@ extends Node3D
 var player: CharacterBody3D
 var camera_pivot: Node3D
 var camera_yaw := 0.0
-var camera_pitch := -0.24
+var camera_pitch := -0.30
 var guards: Array[Node3D] = []
 var player_limbs: Array[Node3D] = []
 var walk_clock := 0.0
@@ -119,7 +119,7 @@ func _build_world() -> void:
 	e.background_color = Color("#8fa8b0")
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	e.ambient_light_color = Color("#d9c8a7")
-	e.ambient_light_energy = 0.72
+	e.ambient_light_energy = 0.56
 	e.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	e.fog_enabled = true
 	e.fog_light_color = Color("#c7ae88")
@@ -128,7 +128,7 @@ func _build_world() -> void:
 	add_child(env)
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-48, -32, 0)
-	sun.light_energy = 1.35
+	sun.light_energy = 1.05
 	sun.shadow_enabled = true
 	add_child(sun)
 	_build_sahyadri_backdrop()
@@ -407,26 +407,72 @@ func _build_player() -> void:
 	camera_pivot.position = Vector3(0,1.35,0)
 	camera_pivot.rotation = Vector3(camera_pitch, camera_yaw, 0)
 	player.add_child(camera_pivot)
+	var arm := SpringArm3D.new()
+	arm.name = "Camera Collision Boom"
+	arm.spring_length = 6.5
+	arm.margin = 0.25
+	arm.collision_mask = 1
+	camera_pivot.add_child(arm)
 	var camera := Camera3D.new()
-	camera.position = Vector3(0,5.0,8.8)
-	camera.fov = 56
-	camera_pivot.add_child(camera)
-	# Set the local look target only after parenting so Android uses the intended player-relative view.
-	camera.look_at(player.global_position + Vector3(0,1.0,0), Vector3.UP)
+	camera.position = Vector3.ZERO
+	camera.fov = 68
+	arm.add_child(camera)
 	camera.current = true
 
 func _build_guards() -> void:
 	for i in range(4):
 		var g := Node3D.new()
 		g.name = "Fort Guard %d" % (i+1)
-		var visual := MeshInstance3D.new()
-		var mesh := CapsuleMesh.new()
-		mesh.radius = 0.36
-		mesh.height = 1.7
-		visual.mesh = mesh
-		visual.position.y = 0.85
-		visual.material_override = _mat(Color("#843d2e"))
-		g.add_child(visual)
+		# Stylized low-cost human silhouette replaces the red capsule placeholder.
+		var tunic := MeshInstance3D.new()
+		var torso := CapsuleMesh.new()
+		torso.radius = 0.29
+		torso.height = 1.12
+		tunic.mesh = torso
+		tunic.position.y = 0.92
+		tunic.material_override = _mat(Color("#554238"))
+		g.add_child(tunic)
+		var head := MeshInstance3D.new()
+		var head_mesh := SphereMesh.new()
+		head_mesh.radius = 0.19
+		head_mesh.height = 0.38
+		head.mesh = head_mesh
+		head.position = Vector3(0,1.68,0)
+		head.material_override = _mat(Color("#9b6a4c"))
+		g.add_child(head)
+		var turban := MeshInstance3D.new()
+		var turban_mesh := SphereMesh.new()
+		turban_mesh.radius = 0.22
+		turban_mesh.height = 0.16
+		turban.mesh = turban_mesh
+		turban.position = Vector3(0,1.86,0)
+		turban.material_override = _mat(Color("#b68b45"))
+		g.add_child(turban)
+		for side in [-1.0,1.0]:
+			var arm := MeshInstance3D.new()
+			var arm_mesh := CapsuleMesh.new()
+			arm_mesh.radius = 0.085
+			arm_mesh.height = 0.66
+			arm.mesh = arm_mesh
+			arm.position = Vector3(side*0.34,0.96,0)
+			arm.rotation.z = side * -0.18
+			arm.material_override = _mat(Color("#9b6a4c"))
+			g.add_child(arm)
+			var leg := MeshInstance3D.new()
+			var leg_mesh := CapsuleMesh.new()
+			leg_mesh.radius = 0.10
+			leg_mesh.height = 0.62
+			leg.mesh = leg_mesh
+			leg.position = Vector3(side*0.14,0.28,0)
+			leg.material_override = _mat(Color("#3b3029"))
+			g.add_child(leg)
+		var sash := MeshInstance3D.new()
+		var sash_mesh := BoxMesh.new()
+		sash_mesh.size = Vector3(0.52,0.12,0.34)
+		sash.mesh = sash_mesh
+		sash.position.y = 0.72
+		sash.material_override = _mat(Color("#8c3f2f"))
+		g.add_child(sash)
 		g.position = [Vector3(-5,0,-3),Vector3(5,0,1),Vector3(0,0,13),Vector3(-14,0,0)][i]
 		g.set_meta("origin",g.position)
 		g.set_meta("phase",float(i)*1.7)
@@ -439,7 +485,7 @@ func _build_hud() -> void:
 	var root := Control.new()
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_PASS
-	root.gui_input.connect(_on_camera_input)
+	# Camera touch is handled in _input so UI buttons do not swallow look gestures.
 	layer.add_child(root)
 	var top := PanelContainer.new()
 	top.set_anchors_preset(Control.PRESET_TOP_WIDE)
@@ -525,21 +571,33 @@ func _make_button(caption: String, parent: Node, callback: Callable) -> Button:
 
 func _on_joystick_input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
-		if event.pressed:
+		if event.pressed and joystick_touch == -1:
 			joystick_touch = event.index
 			_update_stick(event.position)
-		elif event.index == joystick_touch:
+		elif not event.pressed and event.index == joystick_touch:
 			joystick_touch = -1
 			move_vector = Vector2.ZERO
 	elif event is InputEventScreenDrag and event.index == joystick_touch:
 		_update_stick(event.position)
 
 func _update_stick(pos: Vector2) -> void:
-	move_vector = ((pos-joystick_pad.size*0.5)/Vector2(60,48)).limit_length(1.0)
+	if joystick_pad == null:
+		return
+	var offset: Vector2 = pos - joystick_pad.size * 0.5
+	var radius: float = minf(joystick_pad.size.x, joystick_pad.size.y) * 0.38
+	var distance := offset.length()
+	if distance < radius * 0.12:
+		move_vector = Vector2.ZERO
+	else:
+		move_vector = (offset / maxf(radius, 1.0)).limit_length(1.0)
+
+func _input(event: InputEvent) -> void:
+	_on_camera_input(event)
 
 func _on_camera_input(event: InputEvent) -> void:
+	var viewport_size := get_viewport().get_visible_rect().size
 	if event is InputEventScreenTouch:
-		if event.pressed and event.position.x > get_viewport().get_visible_rect().size.x * 0.42:
+		if event.pressed and event.position.x > viewport_size.x * 0.42 and event.position.y < viewport_size.y * 0.70:
 			camera_touch = event.index
 			last_camera_pos = event.position
 		elif not event.pressed and event.index == camera_touch:
@@ -547,8 +605,8 @@ func _on_camera_input(event: InputEvent) -> void:
 	elif event is InputEventScreenDrag and event.index == camera_touch:
 		var delta_pos: Vector2 = event.position - last_camera_pos
 		last_camera_pos = event.position
-		camera_yaw -= delta_pos.x * 0.008
-		camera_pitch = clampf(camera_pitch - delta_pos.y * 0.003, -0.65, 0.08)
+		camera_yaw -= delta_pos.x * 0.009
+		camera_pitch = clampf(camera_pitch - delta_pos.y * 0.004, -0.85, 0.55)
 		camera_pivot.rotation = Vector3(camera_pitch, camera_yaw, 0)
 
 func _physics_process(delta: float) -> void:
@@ -642,7 +700,7 @@ func _on_replay() -> void:
 	player.position = Vector3(0,0,-11)
 	player.velocity = Vector3.ZERO
 	camera_yaw = 0.0
-	camera_pitch = -0.24
+	camera_pitch = -0.30
 	camera_pivot.rotation = Vector3(camera_pitch,camera_yaw,0)
 	intel_found = false
 	mission_done = false
