@@ -32,6 +32,11 @@ jobs:
           sdkmanager --install "platform-tools" "platforms;android-34" "build-tools;34.0.0" "cmdline-tools;latest" "cmake;3.10.2.4988404" "ndk;23.2.8568313"
           yes | sdkmanager --licenses
 
+      - name: Install software-rendered display for real 3D smoke test
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb libgl1-mesa-dri
+
       - name: Install Godot 4.3 editor
         run: |
           wget -q https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip
@@ -67,16 +72,19 @@ jobs:
             exit 1
           fi
 
-      - name: Run headless gameplay startup smoke test
+      - name: Run gameplay startup smoke test with real Compatibility renderer
         shell: bash
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
         run: |
           set -o pipefail
-          godot --headless --path . --quit-after 3 2>&1 | tee /tmp/godot-startup.log
+          xvfb-run -a godot --rendering-method gl_compatibility --path . --quit-after 60 2>&1 | tee /tmp/godot-startup.log
           if grep -E "SCRIPT ERROR:|ERROR:" /tmp/godot-startup.log; then
-            echo "Godot startup reported script/runtime errors."
+            echo "Godot rendered startup reported script/runtime errors."
             exit 1
           fi
           grep -q "EMPIRES_SMOKE_READY: player, camera, guards and HUD initialized" /tmp/godot-startup.log
+          echo "PASS: graphical startup, scene initialization and 60-frame runtime"
 
       - name: Export Android debug APK
         run: |
