@@ -74,3 +74,19 @@ These are work areas, not newly created committees or claims of hired human staf
 
 ## Out of scope for this first slice
 Trading algorithms, market data, the full Maharashtra map, multiplayer, a complete open world, and a fully modelled entire fort. Those remain later phases.
+
+## Free terrain and soil material shortlist (checked 12 Dec 2026)
+
+Use these CC0 materials as candidate game textures for the Raigad/Sahyadri environment. Download the 1K or 2K PBR maps for the Android prototype first; do not ship 8K maps on the target phone.
+
+- Poly Haven — Rock Ground: rough broken rock, gravel and coarse soil; CC0. https://polyhaven.com/a/rock_ground
+- Poly Haven — Rocks Ground 02: exposed rock and stony ground; CC0. https://polyhaven.com/a/rocks_ground_02
+- Poly Haven — Brown Mud Rocks 01: damp brown soil, gravel, moss and plant debris; CC0. https://polyhaven.com/a/brown_mud_rocks_01
+- ambientCG — Ground material library: choose suitable earth/soil surfaces; CC0. https://ambientcg.com/list?category=Ground
+- ambientCG — Rock material library: choose weathered basalt-like rocky surfaces where visually suitable; CC0. https://ambientcg.com/list?category=Rock
+
+Selection notes:
+- Exposed dark grey/brown basalt-like rock for cliff faces; reddish-brown soil and gravel for paths; damp mud, moss and leaf litter for monsoon forest edges.
+- These are generic scanned PBR materials, not verified geological samples from Raigad. Tune hue/roughness and blend with local photo references; do not label the materials as exact local soil without field evidence.
+- Keep 1K/2K textures with normal/roughness maps and use tiling/vertex blending to limit memory. No texture binaries have been imported by this documentation change; each selected download must be recorded in the asset register before packaging.
+
