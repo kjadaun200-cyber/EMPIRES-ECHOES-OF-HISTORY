@@ -1,6 +1,6 @@
 extends Node3D
 
-# Chola-inspired 3D palace vertical slice. Architectural details are artistic reconstruction.
+# Maratha-era Raigad Fort vertical-slice blockout. Geometry is provisional reconstruction, not a surveyed fort model.
 var player: CharacterBody3D
 var camera_pivot: Node3D
 var camera_yaw := 0.0
@@ -33,7 +33,7 @@ func _ready() -> void:
 	_build_player()
 	_build_guards()
 	_build_hud()
-	_show_message("Explore the palace. Find the sealed dispatch and escape.")
+	_show_message("Explore the Raigad fort blockout. Find the sealed dispatch and escape.")
 	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 
 func _mat(color: Color, roughness := 0.86, metallic := 0.0) -> StandardMaterial3D:
@@ -118,10 +118,10 @@ func _build_world() -> void:
 	sun.shadow_enabled = true
 	add_child(sun)
 
-	# Broad stone courtyard and perimeter fortification.
-	_box(self, "Granite courtyard", Vector3(0,-0.28,0), Vector3(38,0.55,38), Color("#887b68"))
+	# Raigad hill-fort courtyard and perimeter-wall blockout.
+	_box(self, "Raigad fort courtyard blockout", Vector3(0,-0.28,0), Vector3(38,0.55,38), Color("#887b68"))
 	for x in [-18.5,18.5]:
-		_box(self,"Outer stone wall",Vector3(x,2.1,0),Vector3(1.0,4.2,37),Color("#8c7860"))
+		_box(self,"Fort curtain wall blockout",Vector3(x,2.1,0),Vector3(1.0,4.2,37),Color("#8c7860"))
 	for z in [-18.5,18.5]:
 		_box(self,"Outer stone wall",Vector3(0,2.1,z),Vector3(37,4.2,1.0),Color("#8c7860"))
 	# Stone courses and crenellations.
@@ -134,7 +134,7 @@ func _build_world() -> void:
 		_box(self,"Battlement",Vector3(x,4.35,-18.5),Vector3(1.1,0.65,1.0),Color("#927d62"),false)
 		_box(self,"Battlement",Vector3(x,4.35,18.5),Vector3(1.1,0.65,1.0),Color("#927d62"),false)
 
-	# Grand entrance gateway with thick stone jambs, lintel and stepped roof.
+	# Maha Darwaza-inspired entrance study; proportions remain a reconstruction.
 	_box(self,"Gate left pier",Vector3(-3.4,3.0,-17.4),Vector3(1.3,6.0,1.8),Color("#9e8768"))
 	_box(self,"Gate right pier",Vector3(3.4,3.0,-17.4),Vector3(1.3,6.0,1.8),Color("#9e8768"))
 	_box(self,"Gate lintel",Vector3(0,5.9,-17.4),Vector3(8.3,1.0,2.0),Color("#b69a70"))
@@ -143,8 +143,8 @@ func _build_world() -> void:
 	for x in [-2.2,2.2]:
 		_cylinder(self,"Gateway roundel",Vector3(x,6.0,-16.35),0.34,0.16,Color("#b68b42"),20)
 
-	# Audience hall: raised stone plinth, deep roof, real round columns and capitals.
-	_box(self,"Audience hall plinth",Vector3(0,0.18,8),Vector3(16,0.65,9),Color("#a18c70"))
+	# Durbar-hall blockout: raised platform, roof and placeholder columns.
+	_box(self,"Durbar platform plinth blockout",Vector3(0,0.18,8),Vector3(16,0.65,9),Color("#a18c70"))
 	_box(self,"Hall step",Vector3(0,0.48,3.25),Vector3(13,0.35,0.75),Color("#c0a47a"))
 	_box(self,"Hall roof slab",Vector3(0,4.45,8),Vector3(17,0.8,10),Color("#5e5142"))
 	_box(self,"Roof cornice",Vector3(0,4.0,8),Vector3(17.4,0.22,10.4),Color("#b39a73"),false)
@@ -160,18 +160,18 @@ func _build_world() -> void:
 	for z in [4.0,12.0]:
 		_box(self,"Hall cross beam",Vector3(0,4.05,z),Vector3(16,0.3,0.22),Color("#6b5140"),false)
 
-	# Royal dais, stairs and throne.
-	_box(self,"Throne dais lower",Vector3(0,0.85,10.8),Vector3(5.2,0.55,2.8),Color("#78614a"))
-	_box(self,"Throne dais upper",Vector3(0,1.22,10.8),Vector3(4.2,0.25,2.2),Color("#b59a70"))
+	# Durbar platform and symbolic seat placeholders; not a claim about the original simhasana.
+	_box(self,"Simhasana platform study lower",Vector3(0,0.85,10.8),Vector3(5.2,0.55,2.8),Color("#78614a"))
+	_box(self,"Simhasana platform study upper",Vector3(0,1.22,10.8),Vector3(4.2,0.25,2.2),Color("#b59a70"))
 	for step in range(3):
-		_box(self,"Throne stair",Vector3(0,0.25+step*0.22,8.8+step*0.45),Vector3(3.5-step*0.35,0.22,0.5),Color("#9c8260"))
-	_box(self,"Throne seat",Vector3(0,1.75,11.0),Vector3(1.9,0.35,1.1),Color("#7a3f25"))
-	_box(self,"Throne back",Vector3(0,2.65,11.45),Vector3(2.0,1.65,0.28),Color("#8d4c29"))
+		_box(self,"Durbar platform stair",Vector3(0,0.25+step*0.22,8.8+step*0.45),Vector3(3.5-step*0.35,0.22,0.5),Color("#9c8260"))
+	_box(self,"Symbolic seat placeholder",Vector3(0,1.75,11.0),Vector3(1.9,0.35,1.1),Color("#7a3f25"))
+	_box(self,"Seat back placeholder",Vector3(0,2.65,11.45),Vector3(2.0,1.65,0.28),Color("#8d4c29"))
 	for x in [-0.85,0.85]:
-		_cylinder(self,"Bronze throne finial",Vector3(x,3.58,11.45),0.16,0.55,Color("#c59a43"),12,false)
-		_cylinder(self,"Throne arm post",Vector3(x,2.05,10.9),0.13,0.75,Color("#c59a43"),12,false)
+		_cylinder(self,"Bronze finial placeholder",Vector3(x,3.58,11.45),0.16,0.55,Color("#c59a43"),12,false)
+		_cylinder(self,"Seat arm post placeholder",Vector3(x,2.05,10.9),0.13,0.75,Color("#c59a43"),12,false)
 
-	# Side chambers, colonnade and stone verandah.
+	# Wada-room and verandah blockout; exact room plan is not established.
 	_box(self,"Records chamber",Vector3(-11,1.65,6),Vector3(6,3.3,7),Color("#92785b"))
 	_box(self,"Records chamber roof",Vector3(-11,3.45,6),Vector3(6.8,0.5,7.8),Color("#574b3d"))
 	_box(self,"Records door",Vector3(-11,1.2,2.45),Vector3(1.7,2.4,0.18),Color("#4e3528"))
@@ -179,9 +179,9 @@ func _build_world() -> void:
 		_cylinder(self,"Verandah pillar",Vector3(x,1.65,-1.0),0.34,3.0,Color("#c2ae8d"),16,true)
 	_box(self,"Verandah roof",Vector3(10,3.25,-1.0),Vector3(6.0,0.45,5.0),Color("#76624c"))
 
-	# Garden, lotus tank, trees and oil lamps.
+	# Fort courtyard greenery and Gangasagar-style water-tank placeholder.
 	_box(self,"Garden earth",Vector3(10,0.02,-8),Vector3(11,0.18,8),Color("#65704b"))
-	_box(self,"Lotus water tank",Vector3(10,0.16,-8),Vector3(5.0,0.24,3.5),Color("#376f78"))
+	_box(self,"Gangasagar tank blockout",Vector3(10,0.16,-8),Vector3(5.0,0.24,3.5),Color("#376f78"))
 	for x in [8.2,9.4,10.8,11.7]:
 		_cylinder(self,"Lotus pad",Vector3(x,0.31,-8),0.38,0.06,Color("#557e4d"),16,false)
 	for p in [Vector3(6,0,-11),Vector3(14,0,-11),Vector3(14,0,-4),Vector3(6,0,-4)]:
@@ -209,7 +209,7 @@ func _build_world() -> void:
 	for z in range(-16,17,2):
 		_box(self,"Stone paving joint",Vector3(0,0.005,float(z)),Vector3(36,0.01,0.035),Color("#6f6658"),false)
 	# Dispatch chest near the records chamber.
-	_box(self,"Sealed military dispatch",Vector3(-11,0.75,6),Vector3(0.9,0.75,0.8),Color("#70462c"))
+	_box(self,"Sealed Maratha dispatch (fictional objective)",Vector3(-11,0.75,6),Vector3(0.9,0.75,0.8),Color("#70462c"))
 	_box(self,"Dispatch bronze seal",Vector3(-11,1.18,6),Vector3(0.25,0.08,0.25),Color("#c49a45"),false)
 
 func _build_player() -> void:
@@ -223,7 +223,7 @@ func _build_player() -> void:
 	body.position.y = 0.85
 	body.material_override = _mat(Color("#304c59"))
 	player.add_child(body)
-	# Head, wrapped turban and waist sash give the placeholder a readable Chola-era silhouette.
+	# Headwrap and waist sash are a temporary Maratha-era silhouette study, not a final researched costume.
 	var head := MeshInstance3D.new()
 	var head_mesh := SphereMesh.new()
 	head_mesh.radius = 0.22
@@ -289,7 +289,7 @@ func _build_player() -> void:
 func _build_guards() -> void:
 	for i in range(4):
 		var g := Node3D.new()
-		g.name = "Palace Guard %d" % (i+1)
+		g.name = "Fort Guard %d" % (i+1)
 		var visual := MeshInstance3D.new()
 		var mesh := CapsuleMesh.new()
 		mesh.radius = 0.36
@@ -319,7 +319,7 @@ func _build_hud() -> void:
 	var v := VBoxContainer.new()
 	top.add_child(v)
 	status_label = Label.new()
-	status_label.text = "EMPIRES  •  THANJAVUR | TRADER"
+	status_label.text = "EMPIRES  •  RAIGAD | SPY"
 	status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(status_label)
 	suspicion_bar = ProgressBar.new()
