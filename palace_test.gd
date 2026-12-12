@@ -23,6 +23,9 @@ var hide_button: Button
 var run_button: Button
 var disguise_button: Button
 var replay_button: Button
+var climb_button: Button
+var is_climbing := false
+var climb_available := false
 var joystick_pad: Control
 var is_hidden := false
 var is_running := false
@@ -178,6 +181,14 @@ func _build_world() -> void:
 	for x in [7.5,10.0,12.5]:
 		_cylinder(self,"Verandah pillar",Vector3(x,1.65,-1.0),0.34,3.0,Color("#c2ae8d"),16,true)
 	_box(self,"Verandah roof",Vector3(10,3.25,-1.0),Vector3(6.0,0.45,5.0),Color("#76624c"))
+
+	# Provisional cliff face and a short vertical climbing route beyond the Maha Darwaza approach.
+	# This is gameplay geometry only; replace with researched terrain meshes and licensed rock assets.
+	_box(self,"Raigad approach cliff face",Vector3(0,7.0,-30.0),Vector3(18.0,14.0,1.8),Color("#625b50"))
+	_box(self,"Cliff top landing",Vector3(0,14.1,-31.6),Vector3(18.0,0.6,5.0),Color("#756b59"))
+	for x in [-7.0,-3.5,0.0,3.5,7.0]:
+		for y in [2.0,4.8,7.6,10.4]:
+			_box(self,"Rock grip ledge",Vector3(x,y,-28.98),Vector3(1.2,0.18,0.18),Color("#8b806e"),false)
 
 	# Fort courtyard greenery and Gangasagar-style water-tank placeholder.
 	_box(self,"Garden earth",Vector3(10,0.02,-8),Vector3(11,0.18,8),Color("#65704b"))
@@ -342,6 +353,8 @@ func _build_hud() -> void:
 	joystick_pad.custom_minimum_size = Vector2(150,110)
 	joystick_pad.gui_input.connect(_on_joystick_input)
 	controls.add_child(joystick_pad)
+	climb_button = _make_button("CLIMB",controls,_on_climb)
+	climb_button.visible = false
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	controls.add_child(spacer)
@@ -399,6 +412,23 @@ func _physics_process(delta: float) -> void:
 	if player == null:
 		return
 	var input := move_vector if joystick_touch != -1 else Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
+	climb_available = absf(player.position.x) < 8.5 and player.position.z < -26.0 and player.position.z > -29.5 and player.position.y < 2.5
+	climb_button.visible = climb_available or is_climbing
+	if is_climbing:
+		if input.length() > 1.0:
+			input = input.normalized()
+		player.velocity = Vector3(input.x * 1.55, -input.y * 2.15, 0.0)
+		player.position.z = -28.65
+		player.move_and_slide()
+		player.position.y = clampf(player.position.y, 0.0, 13.35)
+		player.rotation.y = 0.0
+		walk_clock += delta * 9.0
+		if player_limbs.size() == 4:
+			player_limbs[0].rotation.x = -0.95 + sin(walk_clock) * 0.45
+			player_limbs[1].rotation.x = -0.95 - sin(walk_clock) * 0.45
+			player_limbs[2].rotation.x = 0.35
+			player_limbs[3].rotation.x = 0.35
+		return
 	if input.length() > 1.0:
 		input = input.normalized()
 	var speed := 2.4 if is_hidden else (6.0 if is_running else 4.0)
@@ -407,7 +437,7 @@ func _physics_process(delta: float) -> void:
 	player.velocity.z = direction.z * speed
 	player.move_and_slide()
 	player.position.x = clampf(player.position.x, -16.5, 16.5)
-	player.position.z = clampf(player.position.z, -16.5, 16.5)
+	player.position.z = clampf(player.position.z, -33.0, 16.5)
 	if direction.length_squared() > 0.02:
 		player.rotation.y = lerp_angle(player.rotation.y, atan2(-direction.x,-direction.z), delta*8.0)
 		walk_clock += delta * (8.0 if is_running else 5.2)
@@ -479,6 +509,22 @@ func _on_replay() -> void:
 	for g in guards:
 		g.position = g.get_meta("origin")
 	_show_message("New run started. Find the sealed dispatch and escape.")
+
+
+func _on_climb() -> void:
+	if is_climbing:
+		is_climbing = false
+		player.velocity = Vector3.ZERO
+		climb_button.text = "CLIMB"
+		_show_message("You let go of the rock face.")
+	elif climb_available:
+		is_climbing = true
+		is_running = false
+		is_hidden = false
+		player.position.z = -28.65
+		player.velocity = Vector3.ZERO
+		climb_button.text = "LET GO"
+		_show_message("Climbing: move the left joystick UP to climb, LEFT/RIGHT to traverse.")
 
 func _on_hide() -> void:
 	is_hidden = not is_hidden
