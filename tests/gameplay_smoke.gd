@@ -1,0 +1,83 @@
+extends SceneTree
+
+func _initialize() -> void:
+	call_deferred("_run_tests")
+
+func _check(condition: bool, message: String) -> void:
+	if not condition:
+		push_error("EMPIRES_TEST_FAIL: " + message)
+		quit(1)
+
+func _run_tests() -> void:
+	var packed := load("res://Palace_Test.tscn") as PackedScene
+	_check(packed != null, "main scene loads")
+	if packed == null:
+		return
+
+	var game := packed.instantiate()
+	root.add_child(game)
+	await process_frame
+	await process_frame
+
+	# Test 1: scene structure and required 3D resources.
+	_check(game.player != null, "player exists")
+	_check(game.camera_pivot != null, "camera pivot exists")
+	_check(game.get_viewport().get_camera_3d() != null, "active 3D camera exists")
+	_check(game.guards.size() == 4, "four guards exist")
+	var mesh_nodes: Array = []
+	_collect_meshes(game, mesh_nodes)
+	_check(mesh_nodes.size() >= 40, "expected world/player/guard mesh instances")
+	for mesh_node in mesh_nodes:
+		_check(mesh_node.mesh != null, "mesh assigned: " + str(mesh_node.get_path()))
+
+	# Test 2: HUD and touch controls are wired.
+	_check(game.status_label != null and game.suspicion_bar != null, "HUD status and suspicion bar exist")
+	_check(game.joystick_pad != null, "joystick pad exists")
+	_check(game.hide_button != null and game.run_button != null, "hide/run buttons exist")
+	_check(game.jump_button != null and game.climb_button != null, "jump/climb buttons exist")
+	_check(game.disguise_button != null and game.replay_button != null, "disguise/replay buttons exist")
+
+	# Test 3: camera drag changes camera orientation and joystick vector stays bounded.
+	var old_yaw: float = game.camera_yaw
+	game.camera_touch = 7
+	game.last_camera_pos = Vector2(400, 200)
+	var drag := InputEventScreenDrag.new()
+	drag.index = 7
+	drag.position = Vector2(430, 210)
+	game._on_camera_input(drag)
+	_check(not is_equal_approx(game.camera_yaw, old_yaw), "camera drag rotates camera")
+	game._update_stick(Vector2(10000, 10000))
+	_check(game.move_vector.length() <= 1.001, "joystick vector is clamped")
+
+	# Test 4: gameplay toggles and disguise cycle work.
+	game._on_hide()
+	_check(game.is_hidden, "hide toggles on")
+	game._on_hide()
+	_check(not game.is_hidden, "hide toggles off")
+	game._on_run()
+	_check(game.is_running, "run toggles on")
+	game._on_run()
+	_check(not game.is_running, "run toggles off")
+	var old_disguise: String = game.disguise
+	game._on_disguise()
+	_check(game.disguise != old_disguise, "disguise cycles")
+
+	# Test 5: objective, escape and replay state transitions work.
+	game.player.position = Vector3(-11, 0, 6)
+	game._on_interact()
+	_check(game.intel_found, "dispatch objective can be collected")
+	game.player.position = Vector3(0, 0, -16)
+	game._on_interact()
+	_check(game.mission_done, "escape completes mission")
+	game._on_replay()
+	_check(not game.intel_found and not game.mission_done, "replay resets mission")
+	_check(not game.is_hidden and not game.is_running, "replay resets movement states")
+
+	print("EMPIRES_FIVE_TESTS_PASSED: scene_meshes, mobile_hud, camera_joystick, gameplay_actions, mission_replay")
+	quit(0)
+
+func _collect_meshes(node: Node, output: Array) -> void:
+	if node is MeshInstance3D:
+		output.append(node)
+	for child in node.get_children():
+		_collect_meshes(child, output)
