@@ -121,6 +121,7 @@ func _build_world() -> void:
 	sun.light_energy = 1.35
 	sun.shadow_enabled = true
 	add_child(sun)
+	_build_sahyadri_backdrop()
 
 	# Raigad hill-fort courtyard and perimeter-wall blockout.
 	_box(self, "Raigad fort courtyard blockout", Vector3(0,-0.28,0), Vector3(38,0.55,38), Color("#887b68"))
@@ -224,6 +225,62 @@ func _build_world() -> void:
 	_box(self,"Sealed Maratha dispatch (fictional objective)",Vector3(-11,0.75,6),Vector3(0.9,0.75,0.8),Color("#70462c"))
 	_box(self,"Dispatch bronze seal",Vector3(-11,1.18,6),Vector3(0.25,0.08,0.25),Color("#c49a45"),false)
 
+func _build_sahyadri_backdrop() -> void:
+	# Layered low-poly 3D ridges create a 2.5D depth read without expensive terrain shaders.
+	# Shapes are an artistic Sahyadri-inspired backdrop, not a surveyed Raigad terrain model.
+	_add_mountain_layer("Far Sahyadri ridge", -88.0, -3.0, [
+		Vector3(-66, 18, 24), Vector3(-38, 25, 32), Vector3(-8, 16, 25),
+		Vector3(20, 27, 34), Vector3(52, 19, 28), Vector3(78, 23, 30)
+	], Color("#8c958d"))
+	_add_mountain_layer("Middle Sahyadri ridge", -68.0, -2.0, [
+		Vector3(-58, 14, 25), Vector3(-28, 20, 29), Vector3(4, 13, 24),
+		Vector3(34, 21, 30), Vector3(65, 15, 26)
+	], Color("#687b67"))
+	_add_mountain_layer("Near forest ridge", -48.0, -1.0, [
+		Vector3(-48, 9, 20), Vector3(-20, 13, 24), Vector3(12, 8, 19),
+		Vector3(42, 14, 24), Vector3(66, 10, 20)
+	], Color("#405c45"))
+
+func _add_mountain_layer(layer_name: String, depth: float, base_y: float, peaks: Array, tint: Color) -> void:
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for peak in peaks:
+		var center_x: float = peak.x
+		var peak_y: float = peak.y
+		var half_width: float = peak.z * 0.5
+		var front_left := Vector3(center_x - half_width, base_y, depth)
+		var front_right := Vector3(center_x + half_width, base_y, depth)
+		var back_left := Vector3(center_x - half_width, base_y, depth - 5.0)
+		var back_right := Vector3(center_x + half_width, base_y, depth - 5.0)
+		var apex_front := Vector3(center_x, peak_y, depth)
+		var apex_back := Vector3(center_x, peak_y, depth - 5.0)
+		surface.add_vertex(front_left)
+		surface.add_vertex(apex_front)
+		surface.add_vertex(front_right)
+		surface.add_vertex(back_right)
+		surface.add_vertex(apex_back)
+		surface.add_vertex(back_left)
+		surface.add_vertex(front_left)
+		surface.add_vertex(back_left)
+		surface.add_vertex(apex_front)
+		surface.add_vertex(front_right)
+		surface.add_vertex(apex_front)
+		surface.add_vertex(back_right)
+		surface.add_vertex(front_left)
+		surface.add_vertex(back_left)
+		surface.add_vertex(front_right)
+		surface.add_vertex(front_right)
+		surface.add_vertex(back_left)
+		surface.add_vertex(back_right)
+	surface.generate_normals()
+	var ridge := MeshInstance3D.new()
+	ridge.name = layer_name
+	ridge.mesh = surface.commit()
+	var material := _mat(tint, 1.0)
+	material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	ridge.material_override = material
+	add_child(ridge)
+
 func _build_player() -> void:
 	player = CharacterBody3D.new()
 	player.name = "Spy"
@@ -292,10 +349,10 @@ func _build_player() -> void:
 	camera_pivot.position = Vector3(0,1.35,0)
 	player.add_child(camera_pivot)
 	var camera := Camera3D.new()
-	camera.position = Vector3(0,3.5,7.5)
-	camera.rotation.x = 0.0
+	camera.position = Vector3(0,5.0,8.8)
+	camera.look_at(Vector3(0,1.0,0), Vector3.UP)
 	camera.current = true
-	camera.fov = 62
+	camera.fov = 56
 	camera_pivot.add_child(camera)
 
 func _build_guards() -> void:
