@@ -40,6 +40,12 @@ func _ready() -> void:
 	_build_player()
 	_build_guards()
 	_build_hud()
+	assert(player != null, "EMPIRES smoke test: player missing")
+	assert(camera_pivot != null, "EMPIRES smoke test: camera pivot missing")
+	assert(get_viewport().get_camera_3d() != null, "EMPIRES smoke test: active camera missing")
+	assert(guards.size() == 4, "EMPIRES smoke test: expected four guards")
+	assert(status_label != null and suspicion_bar != null, "EMPIRES smoke test: HUD missing")
+	print("EMPIRES_SMOKE_READY: player, camera, guards and HUD initialized")
 	_show_message("Explore the Raigad fort blockout. Find the sealed dispatch and escape.")
 	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 
@@ -214,7 +220,7 @@ func _build_world() -> void:
 	for x in [-5.5,5.5]:
 		for z in [-8.0,0.0,14.0]:
 			_cylinder(self,"Stone oil lamp base",Vector3(x,0.35,z),0.34,0.7,Color("#9b8059"),12,false)
-			_cylinder(self,"Bronze lamp bowl",Vector3(x,0.78,z),0.42,0.16,Color("#b78b3e",0.45,0.55),16,false)
+			_cylinder(self,"Bronze lamp bowl",Vector3(x,0.78,z),0.42,0.16,Color("#b78b3e"),16,false)
 
 	# Additional carved wall pilasters and paving joints for richer depth.
 	for side in [-1.0, 1.0]:
@@ -429,7 +435,7 @@ func _build_player() -> void:
 	camera.fov = 56
 	camera_pivot.add_child(camera)
 	# Set the local look target only after parenting so Android uses the intended player-relative view.
-	camera.look_at(Vector3(0,1.0,0), Vector3.UP)
+	camera.look_at(player.global_position + Vector3(0,1.0,0), Vector3.UP)
 	camera.current = true
 
 func _build_guards() -> void:
