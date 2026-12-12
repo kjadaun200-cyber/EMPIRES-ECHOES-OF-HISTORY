@@ -78,7 +78,7 @@ jobs:
           LIBGL_ALWAYS_SOFTWARE: "1"
         run: |
           set -o pipefail
-          xvfb-run -a godot --rendering-method gl_compatibility --path . --quit-after 60 2>&1 | tee /tmp/godot-startup.log
+          xvfb-run -a godot --audio-driver Dummy --rendering-method gl_compatibility --path . --quit-after 60 2>&1 | tee /tmp/godot-startup.log
           if grep -E "SCRIPT ERROR:|ERROR:" /tmp/godot-startup.log; then
             echo "Godot rendered startup reported script/runtime errors."
             exit 1
@@ -92,7 +92,7 @@ jobs:
           LIBGL_ALWAYS_SOFTWARE: "1"
         run: |
           set -o pipefail
-          xvfb-run -a godot --rendering-method gl_compatibility --path . --script res://tests/gameplay_smoke.gd 2>&1 | tee /tmp/gameplay-tests.log
+          xvfb-run -a godot --audio-driver Dummy --rendering-method gl_compatibility --path . --script res://tests/gameplay_smoke.gd 2>&1 | tee /tmp/gameplay-tests.log
           if grep -E "SCRIPT ERROR:|ERROR:|EMPIRES_TEST_FAIL:" /tmp/gameplay-tests.log; then
             echo "Five-part gameplay test suite reported errors."
             exit 1
