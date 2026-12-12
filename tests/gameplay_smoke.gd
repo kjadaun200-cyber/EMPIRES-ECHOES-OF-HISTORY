@@ -14,7 +14,7 @@ func _run_tests() -> void:
 	if packed == null:
 		return
 
-	var game := packed.instantiate()
+	var game = packed.instantiate()
 	root.add_child(game)
 	await process_frame
 	await process_frame
