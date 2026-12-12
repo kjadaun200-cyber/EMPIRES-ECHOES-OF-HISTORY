@@ -109,7 +109,8 @@ func _cylinder(parent: Node3D, label: String, pos: Vector3, radius: float, heigh
 func _build_world() -> void:
 	var env := WorldEnvironment.new()
 	var e := Environment.new()
-	e.background_mode = Environment.BG_SKY
+	e.background_mode = Environment.BG_COLOR
+	e.background_color = Color("#8fa8b0")
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	e.ambient_light_color = Color("#d9c8a7")
 	e.ambient_light_energy = 0.72
@@ -425,10 +426,11 @@ func _build_player() -> void:
 	player.add_child(camera_pivot)
 	var camera := Camera3D.new()
 	camera.position = Vector3(0,5.0,8.8)
-	camera.look_at(Vector3(0,1.0,0), Vector3.UP)
-	camera.current = true
 	camera.fov = 56
 	camera_pivot.add_child(camera)
+	# Set the local look target only after parenting so Android uses the intended player-relative view.
+	camera.look_at(Vector3(0,1.0,0), Vector3.UP)
+	camera.current = true
 
 func _build_guards() -> void:
 	for i in range(4):
