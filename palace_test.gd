@@ -477,39 +477,63 @@ func _build_hud() -> void:
 	message_label.offset_left = 10
 	message_label.offset_right = -10
 	root.add_child(message_label)
-	var controls := HBoxContainer.new()
-	controls.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	controls.offset_top = -82
-	controls.add_theme_constant_override("separation",8)
-	root.add_child(controls)
-	joystick_pad = Control.new()
-	joystick_pad.custom_minimum_size = Vector2(150,110)
+	# Touch-first HUD: keep the movement pad on the left and compact action grid on the right.
+	# The previous single horizontal row overflowed narrow Android screens.
+	var stick_panel := PanelContainer.new()
+	stick_panel.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	stick_panel.offset_left = 12
+	stick_panel.offset_top = -122
+	stick_panel.offset_right = 142
+	stick_panel.offset_bottom = -12
+	var stick_style := StyleBoxFlat.new()
+	stick_style.bg_color = Color(0.055, 0.075, 0.085, 0.72)
+	stick_style.border_color = Color(0.72, 0.66, 0.52, 0.85)
+	stick_style.set_border_width_all(2)
+	stick_style.set_corner_radius_all(65)
+	stick_panel.add_theme_stylebox_override("panel", stick_style)
+	joystick_pad = stick_panel
 	joystick_pad.gui_input.connect(_on_joystick_input)
-	controls.add_child(joystick_pad)
-	var spacer := Control.new()
-	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	controls.add_child(spacer)
-	_make_button("TAKE",controls,_on_interact)
-	hide_button = _make_button("HIDE",controls,_on_hide)
-	run_button = _make_button("RUN",controls,_on_run)
-	jump_button = _make_button("JUMP",controls,_on_jump)
-	climb_button = _make_button("CLIMB",controls,_on_climb)
+	root.add_child(joystick_pad)
+	var stick_hint := Label.new()
+	stick_hint.text = "MOVE"
+	stick_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	stick_hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	stick_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	stick_panel.add_child(stick_hint)
+
+	var actions := GridContainer.new()
+	actions.columns = 3
+	actions.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	actions.offset_left = -226
+	actions.offset_top = -166
+	actions.offset_right = -8
+	actions.offset_bottom = -8
+	actions.add_theme_constant_override("h_separation", 5)
+	actions.add_theme_constant_override("v_separation", 5)
+	root.add_child(actions)
+	_make_button("TAKE",actions,_on_interact)
+	hide_button = _make_button("HIDE",actions,_on_hide)
+	run_button = _make_button("RUN",actions,_on_run)
+	jump_button = _make_button("JUMP",actions,_on_jump)
+	climb_button = _make_button("CLIMB",actions,_on_climb)
 	climb_button.visible = false
-	disguise_button = _make_button("TRADER",controls,_on_disguise)
-	replay_button = _make_button("REPLAY",controls,_on_replay)
+	disguise_button = _make_button("TRADER",actions,_on_disguise)
+	replay_button = _make_button("REPLAY",actions,_on_replay)
 	replay_button.visible = false
 	var hint := Label.new()
-	hint.text = "LEFT: MOVE  •  RIGHT: DRAG TO ROTATE CAMERA"
+	hint.text = "DRAG RIGHT SIDE TO ROTATE CAMERA"
 	hint.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	hint.offset_top = -112
+	hint.offset_top = -190
+	hint.offset_bottom = -168
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	root.add_child(hint)
 
 func _make_button(caption: String, parent: Node, callback: Callable) -> Button:
 	var b := Button.new()
 	b.text = caption
-	b.custom_minimum_size = Vector2(84,68)
+	b.custom_minimum_size = Vector2(69,48)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.add_theme_font_size_override("font_size", 12)
 	b.pressed.connect(callback)
 	parent.add_child(b)
 	return b
