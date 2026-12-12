@@ -58,10 +58,25 @@ jobs:
           EOF
 
       - name: Validate project and import resources
-        run: godot --headless --editor --path . --quit
+        shell: bash
+        run: |
+          set -o pipefail
+          godot --headless --editor --path . --quit 2>&1 | tee /tmp/godot-import.log
+          if grep -E "SCRIPT ERROR:|ERROR:" /tmp/godot-import.log; then
+            echo "Godot import reported script/runtime errors."
+            exit 1
+          fi
 
       - name: Run headless gameplay startup smoke test
-        run: godot --headless --path . --quit-after 3
+        shell: bash
+        run: |
+          set -o pipefail
+          godot --headless --path . --quit-after 3 2>&1 | tee /tmp/godot-startup.log
+          if grep -E "SCRIPT ERROR:|ERROR:" /tmp/godot-startup.log; then
+            echo "Godot startup reported script/runtime errors."
+            exit 1
+          fi
+          grep -q "EMPIRES_SMOKE_READY: player, camera, guards and HUD initialized" /tmp/godot-startup.log
 
       - name: Export Android debug APK
         run: |
