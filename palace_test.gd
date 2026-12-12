@@ -8,6 +8,8 @@ var camera_pitch := -0.24
 var guards: Array[Node3D] = []
 var player_limbs: Array[Node3D] = []
 var walk_clock := 0.0
+var wildlife_clock := 0.0
+var wildlife_animals: Array[Node3D] = []
 var suspicion := 0.0
 var alarm := false
 var intel_found := false
@@ -34,6 +36,7 @@ var disguise := "Trader"
 
 func _ready() -> void:
 	_build_world()
+	_build_wildlife()
 	_build_player()
 	_build_guards()
 	_build_hud()
@@ -280,6 +283,77 @@ func _add_mountain_layer(layer_name: String, depth: float, base_y: float, peaks:
 	material.cull_mode = BaseMaterial3D.CULL_DISABLED
 	ridge.material_override = material
 	add_child(ridge)
+
+func _wildlife_sphere(parent: Node3D, label: String, pos: Vector3, scale_value: Vector3, color: Color) -> MeshInstance3D:
+	var part := MeshInstance3D.new()
+	part.name = label
+	var mesh := SphereMesh.new()
+	mesh.radial_segments = 10
+	mesh.rings = 6
+	part.mesh = mesh
+	part.position = pos
+	part.scale = scale_value
+	part.material_override = _mat(color, 0.94)
+	parent.add_child(part)
+	return part
+
+func _wildlife_capsule(parent: Node3D, label: String, pos: Vector3, radius: float, height: float, color: Color) -> MeshInstance3D:
+	var part := MeshInstance3D.new()
+	part.name = label
+	var mesh := CapsuleMesh.new()
+	mesh.radial_segments = 8
+	mesh.rings = 4
+	mesh.radius = radius
+	mesh.height = height
+	part.mesh = mesh
+	part.position = pos
+	part.material_override = _mat(color, 0.96)
+	parent.add_child(part)
+	return part
+
+func _build_wildlife() -> void:
+	# Lightweight ambient wildlife silhouettes for the first small playable slice.
+	# Replace these greybox forms with licensed rigged animal models before visual sign-off.
+	var deer := Node3D.new()
+	deer.name = "Ambient Deer - placeholder model"
+	deer.position = Vector3(14.0, 0.0, -12.0)
+	add_child(deer)
+	_wildlife_sphere(deer, "Deer torso", Vector3(0,0.92,0), Vector3(0.82,0.42,0.36), Color("#956b45"))
+	_wildlife_sphere(deer, "Deer chest", Vector3(0,1.0,-0.25), Vector3(0.34,0.43,0.34), Color("#a77b50"))
+	_wildlife_capsule(deer, "Deer neck", Vector3(0,1.28,-0.34), 0.15, 0.68, Color("#a77b50"))
+	_wildlife_sphere(deer, "Deer head", Vector3(0,1.63,-0.5), Vector3(0.23,0.22,0.27), Color("#a77b50"))
+	for x in [-0.25,0.25]:
+		for z in [-0.22,0.22]:
+			_wildlife_capsule(deer, "Deer leg", Vector3(x,0.36,z), 0.075, 0.72, Color("#604633"))
+	for x in [-0.13,0.13]:
+		var ear := _wildlife_sphere(deer, "Deer ear", Vector3(x,1.78,-0.47), Vector3(0.07,0.15,0.05), Color("#956b45"))
+		ear.rotation.z = -0.35 if x < 0.0 else 0.35
+	wildlife_animals.append(deer)
+
+	var monkey := Node3D.new()
+	monkey.name = "Ambient Monkey - placeholder model"
+	monkey.position = Vector3(6.2, 0.0, -10.7)
+	monkey.rotation.y = -0.7
+	add_child(monkey)
+	_wildlife_sphere(monkey, "Monkey body", Vector3(0,0.68,0), Vector3(0.34,0.48,0.28), Color("#665044"))
+	_wildlife_sphere(monkey, "Monkey head", Vector3(0,1.17,-0.08), Vector3(0.27,0.29,0.25), Color("#79604d"))
+	_wildlife_sphere(monkey, "Monkey face", Vector3(0,1.12,-0.29), Vector3(0.17,0.15,0.08), Color("#c39a79"))
+	for x in [-0.23,0.23]:
+		_wildlife_capsule(monkey, "Monkey arm", Vector3(x,0.76,-0.02), 0.075, 0.58, Color("#665044"))
+		_wildlife_capsule(monkey, "Monkey leg", Vector3(x,0.28,0.04), 0.085, 0.48, Color("#665044"))
+	var tail := _wildlife_capsule(monkey, "Monkey tail", Vector3(0.0,0.5,0.32), 0.045, 0.8, Color("#665044"))
+	tail.rotation.x = -1.05
+	wildlife_animals.append(monkey)
+
+func _process(delta: float) -> void:
+	wildlife_clock += delta
+	for i in range(wildlife_animals.size()):
+		var animal := wildlife_animals[i]
+		animal.rotation.y += sin(wildlife_clock * 0.7 + float(i)) * delta * 0.035
+		if i == 0:
+			animal.position.y = absf(sin(wildlife_clock * 1.3)) * 0.025
+		else:
+			animal.rotation.z = sin(wildlife_clock * 0.8) * 0.025
 
 func _build_player() -> void:
 	player = CharacterBody3D.new()
