@@ -852,7 +852,8 @@ func _physics_process(delta: float) -> void:
 	player.velocity.z = direction.z * speed
 	if not player.is_on_floor():
 		player.velocity.y -= 18.0 * delta
-	else:
+	elif player.velocity.y < 0.0:
+		# Only cancel downward velocity on landing; preserve positive jump impulse.
 		player.velocity.y = 0.0
 	player.move_and_slide()
 	player.position.x = clampf(player.position.x, -16.5, 16.5)
