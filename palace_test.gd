@@ -137,8 +137,14 @@ func _build_world() -> void:
 	_box(self, "Raigad fort courtyard blockout", Vector3(0,-0.28,0), Vector3(38,0.55,38), Color("#887b68"))
 	for x in [-18.5,18.5]:
 		_box(self,"Fort curtain wall blockout",Vector3(x,2.1,0),Vector3(1.0,4.2,37),Color("#8c7860"))
+	# Keep the Maha Darwaza passage physically open: split the north curtain wall
+	# around the central gateway instead of placing one invisible collider across it.
+	_box(self,"Front curtain wall left",Vector3(-11.5,2.1,-18.5),Vector3(14.0,4.2,1.0),Color("#8c7860"))
+	_box(self,"Front curtain wall right",Vector3(11.5,2.1,-18.5),Vector3(14.0,4.2,1.0),Color("#8c7860"))
+	_box(self,"Outer stone wall",Vector3(0,2.1,18.5),Vector3(37,4.2,1.0),Color("#8c7860"))
 	for z in [-18.5,18.5]:
-		_box(self,"Outer stone wall",Vector3(0,2.1,z),Vector3(37,4.2,1.0),Color("#8c7860"))
+		for x in [-18.5,18.5]:
+			_box(self,"Curtain wall corner quoin",Vector3(x,2.1,z),Vector3(1.2,4.25,1.2),Color("#a18b6d"))
 	# Stone courses and crenellations.
 	for y in [0.55,3.7]:
 		for x in [-18.5,18.5]:
@@ -237,6 +243,58 @@ func _build_world() -> void:
 
 	# Cinematic set dressing: lightweight banners, gate torches and warm point lights.
 	_build_cinematic_props()
+	_build_raigad_architecture_details()
+
+func _build_raigad_architecture_details() -> void:
+	# Repeating dressed-basalt masonry adds scale and material breakup while
+	# remaining lightweight enough for the Android 9 / 4 GB target.
+	var stone_tints := [Color("#817664"), Color("#91836e"), Color("#786f61"), Color("#9a896f")]
+	for row in range(3):
+		var y := 0.95 + float(row) * 1.05
+		for index in range(8):
+			var x := -15.75 + float(index) * 4.5
+			var tint: Color = stone_tints[(index + row * 2) % stone_tints.size()]
+			_box(self, "North wall dressed basalt %02d %02d" % [row,index], Vector3(x,y,-17.96), Vector3(4.25,0.72,0.10), tint, false)
+			_box(self, "South wall dressed basalt %02d %02d" % [row,index], Vector3(x,y,17.96), Vector3(4.25,0.72,0.10), tint, false)
+		for index in range(8):
+			var z := -15.75 + float(index) * 4.5
+			var tint: Color = stone_tints[(index + row) % stone_tints.size()]
+			_box(self, "West wall dressed basalt %02d %02d" % [row,index], Vector3(-17.96,y,z), Vector3(0.10,0.72,4.25), tint, false)
+			_box(self, "East wall dressed basalt %02d %02d" % [row,index], Vector3(17.96,y,z), Vector3(0.10,0.72,4.25), tint, false)
+
+	# A segmented stone arch frames the entrance without filling the playable opening.
+	var arch_center_y := 3.05
+	var arch_radius := 2.85
+	for segment in range(9):
+		var angle := PI * float(segment) / 8.0
+		var block := _box(self, "Maha Darwaza arch voussoir %02d" % segment,
+			Vector3(cos(angle) * arch_radius, arch_center_y + sin(angle) * arch_radius, -16.34),
+			Vector3(0.82,0.72,1.72), Color("#b09a79"), false)
+		block.rotation.z = -angle
+		_box(self, "Maha Darwaza arch face key %02d" % segment,
+			Vector3(cos(angle) * (arch_radius + 0.05), arch_center_y + sin(angle) * (arch_radius + 0.05), -15.45),
+			Vector3(0.68,0.12,0.12), Color("#c0a77e"), false)
+
+	# Compact round corner bastions with a raised parapet ring and merlons.
+	for corner_x in [-16.3,16.3]:
+		for corner_z in [-16.3,16.3]:
+			_cylinder(self, "Raigad corner bastion drum", Vector3(corner_x,2.25,corner_z), 2.0, 4.5, Color("#756d60"), 16, false)
+			_cylinder(self, "Raigad bastion parapet band", Vector3(corner_x,4.45,corner_z), 2.18, 0.28, Color("#b09a79"), 16, false)
+			_cylinder(self, "Raigad bastion crown", Vector3(corner_x,4.72,corner_z), 1.78, 0.18, Color("#8b7a63"), 16, false)
+			for merlon in range(8):
+				var a := TAU * float(merlon) / 8.0
+				_box(self, "Bastion merlon", Vector3(corner_x + cos(a) * 1.86,5.02,corner_z + sin(a) * 1.86),
+					Vector3(0.58,0.62,0.58), Color("#8b7a63"), false)
+
+	# Courtyard slabs are deliberately shallow, with no extra collision bodies.
+	var paving_tints := [Color("#9b8c75"), Color("#a3937b"), Color("#91836f")]
+	for x_index in range(8):
+		for z_index in range(8):
+			var px := -16.3 + float(x_index) * 4.65
+			var pz := -16.3 + float(z_index) * 4.65
+			var tile := _box(self, "Courtyard basalt paving slab", Vector3(px,0.035,pz), Vector3(4.56,0.07,4.56),
+				paving_tints[(x_index * 3 + z_index) % paving_tints.size()], false)
+			tile.rotation.y = 0.012 if (x_index + z_index) % 2 == 0 else -0.012
 
 func _build_cinematic_props() -> void:
 	var banner_positions := [
