@@ -259,7 +259,9 @@ func _build_cliff_rock_face() -> void:
 	collision_shape.shape = proxy_shape
 	collision_body.add_child(collision_shape)
 
-	var optimized_cliff_scene := load("res://assets/raigad/mountainside_mobile.glb") as PackedScene
+	var optimized_cliff_scene: PackedScene = null
+	if ResourceLoader.exists("res://assets/raigad/mountainside_mobile.glb"):
+		optimized_cliff_scene = load("res://assets/raigad/mountainside_mobile.glb") as PackedScene
 	if optimized_cliff_scene != null:
 		var optimized_cliff_instance := optimized_cliff_scene.instantiate() as Node3D
 		if optimized_cliff_instance != null:
