@@ -27,10 +27,18 @@ func _run_rig_tests() -> void:
 		push_error("RIG_FAIL: unexpected bone count")
 		quit(1)
 		return
+	var attached_parts := 0
+	for bone_name in ["UpperArm_L", "LowerArm_L", "UpperArm_R", "LowerArm_R", "UpperLeg_L", "LowerLeg_L", "UpperLeg_R", "LowerLeg_R"]:
+		var attachment := rig.get_node_or_null(bone_name + "_Attachment") as BoneAttachment3D
+		if attachment == null or attachment.bone_name != bone_name or attachment.get_child_count() == 0:
+			push_error("RIG_FAIL: missing bone-attached limb segment: " + bone_name)
+			quit(1)
+			return
+		attached_parts += 1
 	if not game.player.has_meta("humanoid_rig"):
 		push_error("RIG_FAIL: player rig reference metadata missing")
 		quit(1)
 		return
-	print("PASS: humanoid Skeleton3D has 13 named bones and player rig reference")
-	print("EMPIRES_RIG_FOUNDATION_PASSED: skeleton, bone_names, player_reference")
+	print("PASS: 13-bone skeleton and 8 bone-attached procedural limb segments")
+	print("EMPIRES_RIG_FOUNDATION_PASSED: skeleton, bone_names, player_reference, attached_segments")
 	quit(0)
