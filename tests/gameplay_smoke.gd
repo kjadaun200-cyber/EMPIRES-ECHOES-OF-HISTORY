@@ -36,11 +36,13 @@ func _run_tests() -> void:
 	_check(cliff_visual != null and cliff_visual.mesh != null, "triangulated cliff rock mesh exists")
 	_check(cliff_visual != null and cliff_visual.mesh.get_surface_count() == 1, "cliff rock surface is a single batched mesh")
 	var cliff_collision := _find_named_node(game, "Raigad cliff collision proxy") as StaticBody3D
-	var cliff_collision_shape: CollisionShape3D = null
+	var has_box_collision := false
 	if cliff_collision != null:
-		cliff_collision_shape = _find_named_node(cliff_collision, "Raigad cliff proxy box shape") as CollisionShape3D
+		for child in cliff_collision.get_children():
+			if child is CollisionShape3D and child.shape is BoxShape3D:
+				has_box_collision = true
 	_check(cliff_collision != null, "cliff collision proxy body exists")
-	_check(cliff_collision_shape != null and cliff_collision_shape.shape is BoxShape3D, "cliff keeps a simple climb collision proxy")
+	_check(has_box_collision, "cliff keeps a simple climb collision proxy")
 	_check(game.get_node_or_null("Front curtain wall left Body") != null, "left gateway wall segment exists")
 	_check(game.get_node_or_null("Front curtain wall right Body") != null, "right gateway wall segment exists")
 	# A ray through the middle of the gate must not hit a hidden full-width wall collider.
