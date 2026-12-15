@@ -86,7 +86,7 @@ func _run_motion_tests() -> void:
 	game.joystick_touch = -1
 	game.move_vector = Vector2.ZERO
 	if game.player.position.y < 14.0:
-		push_error("ADVANCED_MOTION_FAIL: player could not reach the upper landing")
+		push_error("ADVANCED_MOTION_FAIL: player could not reach the upper landing; y=" + str(game.player.position.y) + ", climbing=" + str(game.is_climbing))
 		quit(1)
 		return
 	if game.is_climbing:
