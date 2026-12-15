@@ -31,13 +31,15 @@ func _run_motion_tests() -> void:
 	print("PASS: joystick input moves player through physics")
 
 	# Verify jump impulse is applied and produces upward movement.
-	for i in range(3):
+	game.player.position = Vector3(0, 0, -11)
+	game.player.velocity = Vector3.ZERO
+	game.is_climbing = false
+	for i in range(8):
 		await physics_frame
 	if not game.player.is_on_floor():
-		game.player.position.y = 0.0
-		game.player.velocity = Vector3.ZERO
-		for i in range(3):
-			await physics_frame
+		push_error("ADVANCED_MOTION_FAIL: player did not settle on floor before jump test")
+		quit(1)
+		return
 	var jump_start: float = game.player.position.y
 	game._on_jump()
 	for i in range(5):
