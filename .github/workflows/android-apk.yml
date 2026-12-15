@@ -35,7 +35,7 @@ jobs:
       - name: Install software-rendered display for real 3D smoke test
         run: |
           sudo apt-get update
-          sudo apt-get install -y xvfb libgl1-mesa-dri blender
+          sudo apt-get install -y xvfb libgl1-mesa-dri blender python3-numpy
 
       - name: Install Godot 4.3 editor
         run: |
