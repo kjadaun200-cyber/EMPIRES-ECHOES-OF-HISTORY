@@ -497,6 +497,29 @@ func _build_player() -> void:
 	turban_band.material_override = _mat(Color("#e0bd69"), 0.55, 0.25)
 	player.add_child(turban_band)
 
+	# Rigging foundation: named humanoid Skeleton3D bones for the next
+	# skinned-character asset pass. Current procedural meshes remain blockout
+	# geometry until weighted meshes are imported.
+	var rig := Skeleton3D.new()
+	rig.name = "Spy_Humanoid_Skeleton"
+	player.add_child(rig)
+	var bone_names := ["Root", "Spine", "Chest", "Neck", "Head", "UpperArm_L", "LowerArm_L", "UpperArm_R", "LowerArm_R", "UpperLeg_L", "LowerLeg_L", "UpperLeg_R", "LowerLeg_R"]
+	var bone_parents := [-1, 0, 1, 2, 3, 2, 5, 2, 7, 0, 9, 0, 11]
+	var bone_positions := [
+		Vector3(0,0,0), Vector3(0,0.72,0), Vector3(0,0.42,0), Vector3(0,0.42,0),
+		Vector3(0,0.22,0), Vector3(-0.28,0.25,0), Vector3(-0.32,-0.28,0),
+		Vector3(0.28,0.25,0), Vector3(0.32,-0.28,0), Vector3(-0.16,-0.08,0),
+		Vector3(0,-0.42,0), Vector3(0.16,-0.08,0), Vector3(0,-0.42,0)
+	]
+	for i in range(bone_names.size()):
+		var bone_index := rig.get_bone_count()
+		rig.add_bone(bone_names[i])
+		rig.set_bone_parent(bone_index, bone_parents[i])
+		var rest := Transform3D(Basis.IDENTITY, bone_positions[i])
+		rig.set_bone_rest(bone_index, rest)
+	rig.set_meta("rig_status", "skeleton_foundation_waiting_for_weighted_meshes")
+	player.set_meta("humanoid_rig", rig.get_path_to(rig))
+
 	# Cross-body sash and short shoulder cape.
 	var sash := MeshInstance3D.new()
 	var sash_mesh := BoxMesh.new()
