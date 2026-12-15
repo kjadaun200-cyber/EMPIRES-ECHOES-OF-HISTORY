@@ -1,6 +1,7 @@
 config_version=5
 
 [application]
+config/icon="res://icon.svg"
 config/name="EMPIRES: ECHOES OF HISTORY"
 run/main_scene="res://Palace_Test.tscn"
 
