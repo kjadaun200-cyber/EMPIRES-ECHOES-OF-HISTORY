@@ -22,7 +22,11 @@ This document is the approved free-first asset shortlist for replacing the curre
 | Alternative weathered stone | Rock 063 | https://ambientcg.com/view?id=Rock063 |
 | Alternative cliff texture | Rock 023 | https://ambientcg.com/view?id=Rock023 |
 
-Poly Haven states that its assets are CC0 and may be used commercially without attribution: https://polyhaven.com/license. ambientCG's asset pages state CC0; verify the individual download page and included license at import time.
+Poly Haven states that its assets are CC0 and may be used commercially without attribution: https://polyhaven.com/license. ambientCG states that all downloadable assets are CC0 1.0, including for commercial use: https://docs.ambientcg.com/license/. Keep a copy of the applicable license/source evidence in the asset intake record.
+
+### Import caution
+
+The triangle counts above are the figures shown on the Poly Haven source pages, not a measured count for every downloadable format or LOD. Before choosing a file, inspect the exact GLB/glTF export in Blender or Godot, record its actual triangle count and texture dimensions, and generate a mobile LOD/collision proxy. The Mountainside source is a hero reference only until that optimization is complete. The 1K ambientCG JPG sets are the sensible first texture test; avoid downloading or packaging 4K/8K maps for the initial Android build.
 
 ## Integration order
 
