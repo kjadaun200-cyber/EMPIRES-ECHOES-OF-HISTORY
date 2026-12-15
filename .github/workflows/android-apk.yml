@@ -99,6 +99,19 @@ jobs:
           fi
           grep -q "EMPIRES_FIVE_TESTS_PASSED:" /tmp/gameplay-tests.log
 
+      - name: Run physics-based joystick, jump and climb tests
+        shell: bash
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: |
+          set -o pipefail
+          xvfb-run -a godot --audio-driver Dummy --rendering-method gl_compatibility --path . --script res://tests/advanced_motion_smoke.gd 2>&1 | tee /tmp/advanced-motion-tests.log
+          if grep -E "SCRIPT ERROR:|ERROR:|ADVANCED_MOTION_FAIL:" /tmp/advanced-motion-tests.log; then
+            echo "Advanced physics movement tests reported errors."
+            exit 1
+          fi
+          grep -q "EMPIRES_ADVANCED_MOTION_PASSED:" /tmp/advanced-motion-tests.log
+
       - name: Export Android debug APK
         run: |
           mkdir -p build
