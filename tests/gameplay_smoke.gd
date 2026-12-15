@@ -32,6 +32,10 @@ func _run_tests() -> void:
 	_check(game.get_node_or_null("Maha Darwaza arch voussoir 00") != null, "segmented gateway arch exists")
 	_check(game.get_node_or_null("Raigad corner bastion drum") != null, "rounded corner bastions exist")
 	_check(game.get_node_or_null("Courtyard basalt paving slab") != null, "courtyard stone paving exists")
+	var cliff_visual := game.get_node_or_null("Raigad optimized procedural cliff mesh") as MeshInstance3D
+	_check(cliff_visual != null and cliff_visual.mesh != null, "triangulated cliff rock mesh exists")
+	_check(cliff_visual != null and cliff_visual.mesh.get_surface_count() == 1, "cliff rock surface is a single batched mesh")
+	_check(game.get_node_or_null("Raigad cliff collision proxy/CollisionShape3D") != null, "cliff keeps a simple climb collision proxy")
 	_check(game.get_node_or_null("Front curtain wall left Body") != null, "left gateway wall segment exists")
 	_check(game.get_node_or_null("Front curtain wall right Body") != null, "right gateway wall segment exists")
 	# A ray through the middle of the gate must not hit a hidden full-width wall collider.
