@@ -842,6 +842,7 @@ func _physics_process(delta: float) -> void:
 			player_limbs[1].rotation.x = -0.95 - sin(walk_clock) * 0.45
 			player_limbs[2].rotation.x = 0.35
 			player_limbs[3].rotation.x = 0.35
+		_animate_humanoid_rig(sin(walk_clock) * 0.55, true)
 		return
 	if input.length() > 1.0:
 		input = input.normalized()
@@ -867,6 +868,7 @@ func _physics_process(delta: float) -> void:
 		player_limbs[1].rotation.x = -swing
 		player_limbs[2].rotation.x = -swing
 		player_limbs[3].rotation.x = swing
+	_animate_humanoid_rig(swing, false)
 
 	var nearest_guard := INF
 	for i in range(guards.size()):
@@ -897,6 +899,24 @@ func _physics_process(delta: float) -> void:
 		_show_message("MISSION COMPLETE — dispatch secured! Press REPLAY for another run.")
 	suspicion_bar.value = suspicion
 	status_label.text = "EMPIRES • %s • ALERT: %s" % [disguise.to_upper(),"ALARM" if alarm else ("SUSPICIOUS" if suspicion>35.0 else "CALM")]
+
+func _animate_humanoid_rig(swing: float, climbing: bool) -> void:
+	var rig := player.get_node_or_null("Spy_Humanoid_Skeleton") as Skeleton3D
+	if rig == null:
+		return
+	var arm_swing := -0.7 if climbing else -swing * 0.85
+	var leg_swing := 0.25 if climbing else swing * 0.9
+	for bone_data in [
+		["UpperArm_L", arm_swing], ["UpperArm_R", -arm_swing],
+		["LowerArm_L", -0.25 if climbing else 0.0],
+		["LowerArm_R", -0.25 if climbing else 0.0],
+		["UpperLeg_L", leg_swing], ["UpperLeg_R", -leg_swing],
+		["LowerLeg_L", 0.18 if climbing else maxf(0.0, -swing * 0.35)],
+		["LowerLeg_R", 0.18 if climbing else maxf(0.0, swing * 0.35)]
+	]:
+		var bone_index := rig.find_bone(str(bone_data[0]))
+		if bone_index >= 0:
+			rig.set_bone_pose_rotation(bone_index, Quaternion(Vector3.RIGHT, float(bone_data[1])))
 
 func _on_interact() -> void:
 	if player.global_position.distance_to(Vector3(-11,0,6)) < 3.0 and not intel_found:
