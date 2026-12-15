@@ -254,7 +254,9 @@ func _build_raigad_architecture_details() -> void:
 		for index in range(8):
 			var x := -15.75 + float(index) * 4.5
 			var tint: Color = stone_tints[(index + row * 2) % stone_tints.size()]
-			_box(self, "North wall dressed basalt %02d %02d" % [row,index], Vector3(x,y,-17.96), Vector3(4.25,0.72,0.10), tint, false)
+			# Leave the entrance aperture visually clear; the voussoirs frame it above.
+			if absf(x) > 4.5:
+				_box(self, "North wall dressed basalt %02d %02d" % [row,index], Vector3(x,y,-17.96), Vector3(4.25,0.72,0.10), tint, false)
 			_box(self, "South wall dressed basalt %02d %02d" % [row,index], Vector3(x,y,17.96), Vector3(4.25,0.72,0.10), tint, false)
 		for index in range(8):
 			var z := -15.75 + float(index) * 4.5
