@@ -235,6 +235,62 @@ func _build_world() -> void:
 	_box(self,"Sealed Maratha dispatch (fictional objective)",Vector3(-11,0.75,6),Vector3(0.9,0.75,0.8),Color("#70462c"))
 	_box(self,"Dispatch bronze seal",Vector3(-11,1.18,6),Vector3(0.25,0.08,0.25),Color("#c49a45"),false)
 
+	# Cinematic set dressing: lightweight banners, gate torches and warm point lights.
+	_build_cinematic_props()
+
+func _build_cinematic_props() -> void:
+	var banner_positions := [
+		Vector3(-4.7, 5.8, -16.8),
+		Vector3(4.7, 5.8, -16.8),
+		Vector3(-8.2, 4.8, 7.5),
+		Vector3(8.2, 4.8, 7.5)
+	]
+	for i in range(banner_positions.size()):
+		var pos: Vector3 = banner_positions[i]
+		_cylinder(self, "Banner staff %d" % i, pos + Vector3(0, 1.0, 0), 0.045, 2.0, Color("#59402b"), 8, false)
+		var cloth := MeshInstance3D.new()
+		cloth.name = "Saffron fort banner %d" % i
+		var cloth_mesh := BoxMesh.new()
+		cloth_mesh.size = Vector3(0.95, 1.15, 0.055)
+		cloth.mesh = cloth_mesh
+		cloth.position = pos + Vector3(0.48, 0.72, 0)
+		cloth.rotation.z = -0.035 if i % 2 == 0 else 0.035
+		cloth.material_override = _mat(Color("#a94f24"), 0.9)
+		add_child(cloth)
+		var hem := MeshInstance3D.new()
+		var hem_mesh := BoxMesh.new()
+		hem_mesh.size = Vector3(0.95, 0.07, 0.065)
+		hem.mesh = hem_mesh
+		hem.position = cloth.position + Vector3(0, -0.57, 0)
+		hem.material_override = _mat(Color("#d2a34f"), 0.75, 0.12)
+		add_child(hem)
+
+	for side in [-1.0, 1.0]:
+		var torch_pos := Vector3(side * 4.55, 3.4, -16.1)
+		_cylinder(self, "Gate torch bracket", torch_pos, 0.09, 0.8, Color("#49372a"), 8, false)
+		var flame := MeshInstance3D.new()
+		flame.name = "Gate torch flame"
+		var flame_mesh := SphereMesh.new()
+		flame_mesh.radius = 0.19
+		flame_mesh.height = 0.48
+		flame.mesh = flame_mesh
+		flame.position = torch_pos + Vector3(0, 0.48, -0.08)
+		var fire_material := _mat(Color("#ff9b35"), 0.45)
+		fire_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		fire_material.emission_enabled = true
+		fire_material.emission = Color("#ff6b22")
+		fire_material.emission_energy_multiplier = 1.4
+		flame.material_override = fire_material
+		add_child(flame)
+		var glow := OmniLight3D.new()
+		glow.name = "Gate torch warm light"
+		glow.position = flame.position
+		glow.light_color = Color("#ff9b52")
+		glow.light_energy = 0.45
+		glow.omni_range = 5.0
+		glow.shadow_enabled = false
+		add_child(glow)
+
 func _build_sahyadri_backdrop() -> void:
 	# Layered low-poly 3D ridges create a 2.5D depth read without expensive terrain shaders.
 	# Shapes are an artistic Sahyadri-inspired backdrop, not a surveyed Raigad terrain model.
