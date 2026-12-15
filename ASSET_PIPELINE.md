@@ -1,6 +1,6 @@
 # Raigad Fort — 3D Asset Integration Plan
 
-This document is the approved free-first asset shortlist for replacing the current procedural environment blockout. **No external model is integrated by this document alone.** Keep the current playable scene working until each imported asset passes the Godot smoke tests.
+This document is the approved free-first asset shortlist for replacing the current procedural environment blockout. The first external asset is wired through a reproducible CI intake/optimization pipeline: Poly Haven Mountainside is downloaded at 1K, decimated with Blender, exported as GLB, then imported by Godot before tests and APK export. The local procedural cliff remains a fallback when the generated GLB is absent.
 
 ## Target hardware and budgets
 
@@ -30,7 +30,7 @@ The triangle counts above are the figures shown on the Poly Haven source pages, 
 
 ## Integration order
 
-1. **Cliff silhouette:** import one optimized cliff hero mesh, set real-world scale, create a low-poly collision proxy, and retain the current climb route until the new collision passes the full climb test.
+1. **Cliff silhouette (first integration):** `tools/fetch_polyhaven_cliff.py` downloads the official CC0 1K glTF and verifies MD5; `tools/optimize_cliff_asset.py` decimates it to a 55K target / 65K hard limit and exports `assets/raigad/mountainside_mobile.glb`. CI packages this GLB into the APK. The simple existing collision proxy and climb route are retained and tested.
 2. **Rock modules:** add a small set of optimized rock pieces with shared 1K PBR materials. Use deterministic transforms; avoid hundreds of unique nodes.
 3. **Fort stone:** build a reusable modular basalt wall kit (straight, corner, cap, gate jamb, arch voussoir) with one or two shared materials. Keep the Maha Darwaza opening clear.
 4. **Surface detail:** add normal/roughness maps at 1K, use a single atlas or shared material where practical, and pack AO/roughness/metallic channels if the import pipeline supports it.
@@ -39,6 +39,7 @@ The triangle counts above are the figures shown on the Poly Haven source pages, 
 ## Required acceptance checks
 
 - Project imports without script or resource errors.
+- CI proves the external Mountainside GLB is present and contains no more than 65K triangles.
 - Maha Darwaza passage remains physically open.
 - Joystick, jump, climb start, full climb and upper landing remain passing.
 - No decorative mesh adds unintended collision.
