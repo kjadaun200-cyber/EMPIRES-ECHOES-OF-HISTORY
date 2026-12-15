@@ -517,7 +517,33 @@ func _build_player() -> void:
 		rig.set_bone_parent(bone_index, bone_parents[i])
 		var rest := Transform3D(Basis.IDENTITY, bone_positions[i])
 		rig.set_bone_rest(bone_index, rest)
-	rig.set_meta("rig_status", "skeleton_foundation_waiting_for_weighted_meshes")
+	# BoneAttachment3D-driven segmented costume pieces. These are procedural
+	# rig-driven parts (not a weighted skin); each segment follows its named bone.
+	for part in [
+		["UpperArm_L", "Left upper arm", 0.105, 0.43, Color("#8e6047")],
+		["LowerArm_L", "Left forearm", 0.085, 0.38, Color("#8e6047")],
+		["UpperArm_R", "Right upper arm", 0.105, 0.43, Color("#8e6047")],
+		["LowerArm_R", "Right forearm", 0.085, 0.38, Color("#8e6047")],
+		["UpperLeg_L", "Left trouser leg", 0.135, 0.48, Color("#4a3027")],
+		["LowerLeg_L", "Left lower leg", 0.105, 0.43, Color("#4a3027")],
+		["UpperLeg_R", "Right trouser leg", 0.135, 0.48, Color("#4a3027")],
+		["LowerLeg_R", "Right lower leg", 0.105, 0.43, Color("#4a3027")]
+	]:
+		var attachment := BoneAttachment3D.new()
+		attachment.name = str(part[0]) + "_Attachment"
+		attachment.bone_name = str(part[0])
+		rig.add_child(attachment)
+		var segment := MeshInstance3D.new()
+		segment.name = str(part[1])
+		var segment_mesh := CapsuleMesh.new()
+		segment_mesh.radius = float(part[2])
+		segment_mesh.height = float(part[3])
+		segment.mesh = segment_mesh
+		segment.position.y = -float(part[3]) * 0.5
+		segment.material_override = _mat(part[4])
+		attachment.add_child(segment)
+
+	rig.set_meta("rig_status", "procedural_bone_attached_segments")
 	player.set_meta("humanoid_rig", rig.get_path_to(rig))
 
 	# Cross-body sash and short shoulder cape.
