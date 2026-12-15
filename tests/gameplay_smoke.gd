@@ -29,6 +29,16 @@ func _run_tests() -> void:
 	_check(mesh_nodes.size() >= 40, "expected world/player/guard mesh instances")
 	for mesh_node in mesh_nodes:
 		_check(mesh_node.mesh != null, "mesh assigned: " + str(mesh_node.get_path()))
+	_check(game.get_node_or_null("Maha Darwaza arch voussoir 00") != null, "segmented gateway arch exists")
+	_check(game.get_node_or_null("Raigad corner bastion drum") != null, "rounded corner bastions exist")
+	_check(game.get_node_or_null("Courtyard basalt paving slab") != null, "courtyard stone paving exists")
+	_check(game.get_node_or_null("Front curtain wall left Body") != null, "left gateway wall segment exists")
+	_check(game.get_node_or_null("Front curtain wall right Body") != null, "right gateway wall segment exists")
+	# A ray through the middle of the gate must not hit a hidden full-width wall collider.
+	await physics_frame
+	var gate_ray := PhysicsRayQueryParameters3D.create(Vector3(0,1.2,-15.0), Vector3(0,1.2,-21.0))
+	var gate_hit: Dictionary = game.get_world_3d().direct_space_state.intersect_ray(gate_ray)
+	_check(gate_hit.is_empty(), "Maha Darwaza passage is physically open")
 
 	# Test 2: HUD and touch controls are wired.
 	_check(game.status_label != null and game.suspicion_bar != null, "HUD status and suspicion bar exist")
