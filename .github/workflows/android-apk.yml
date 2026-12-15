@@ -112,6 +112,19 @@ jobs:
           fi
           grep -q "EMPIRES_ADVANCED_MOTION_PASSED:" /tmp/advanced-motion-tests.log
 
+      - name: Validate Maratha spy humanoid rig foundation
+        shell: bash
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: |
+          set -o pipefail
+          xvfb-run -a godot --audio-driver Dummy --rendering-method gl_compatibility --path . --script res://tests/rig_foundation_smoke.gd 2>&1 | tee /tmp/rig-foundation.log
+          if grep -E "SCRIPT ERROR:|ERROR:|RIG_FAIL:" /tmp/rig-foundation.log; then
+            echo "Humanoid rig foundation test reported errors."
+            exit 1
+          fi
+          grep -q "EMPIRES_RIG_FOUNDATION_PASSED:" /tmp/rig-foundation.log
+
       - name: Export Android debug APK
         run: |
           mkdir -p build
