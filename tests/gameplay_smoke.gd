@@ -38,7 +38,7 @@ func _run_tests() -> void:
 	var cliff_collision := _find_named_node(game, "Raigad cliff collision proxy") as StaticBody3D
 	var cliff_collision_shape: CollisionShape3D = null
 	if cliff_collision != null:
-		cliff_collision_shape = _find_named_node(cliff_collision, "CollisionShape3D") as CollisionShape3D
+		cliff_collision_shape = _find_named_node(cliff_collision, "Raigad cliff proxy box shape") as CollisionShape3D
 	_check(cliff_collision != null, "cliff collision proxy body exists")
 	_check(cliff_collision_shape != null and cliff_collision_shape.shape is BoxShape3D, "cliff keeps a simple climb collision proxy")
 	_check(game.get_node_or_null("Front curtain wall left Body") != null, "left gateway wall segment exists")
