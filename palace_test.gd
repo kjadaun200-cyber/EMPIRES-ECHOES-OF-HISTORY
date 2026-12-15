@@ -341,58 +341,165 @@ func _process(delta: float) -> void:
 
 func _build_player() -> void:
 	player = CharacterBody3D.new()
-	player.name = "Spy"
-	var body := MeshInstance3D.new()
-	var capsule := CapsuleMesh.new()
-	capsule.radius = 0.34
-	capsule.height = 1.65
-	body.mesh = capsule
-	body.position.y = 0.85
-	body.material_override = _mat(Color("#304c59"))
-	player.add_child(body)
-	# Headwrap and waist sash are a temporary Maratha-era silhouette study, not a final researched costume.
+	player.name = "Maratha Spy - cinematic blockout"
+
+	# Low-poly articulated costume study: maroon angarkha, shoulder cape,
+	# saffron pagdi, leather belt and boots. Still a procedural prototype,
+	# not a scanned or fully rigged production character.
+	var torso := MeshInstance3D.new()
+	var torso_mesh := CapsuleMesh.new()
+	torso_mesh.radius = 0.34
+	torso_mesh.height = 1.15
+	torso.mesh = torso_mesh
+	torso.position = Vector3(0, 0.98, 0)
+	torso.material_override = _mat(Color("#512b32"))
+	player.add_child(torso)
+
+	var chest := MeshInstance3D.new()
+	var chest_mesh := SphereMesh.new()
+	chest_mesh.radius = 0.37
+	chest_mesh.height = 0.52
+	chest.mesh = chest_mesh
+	chest.scale = Vector3(1.0, 0.85, 0.72)
+	chest.position = Vector3(0, 1.35, -0.015)
+	chest.material_override = _mat(Color("#69343a"))
+	player.add_child(chest)
+
+	var waist := MeshInstance3D.new()
+	var waist_mesh := CylinderMesh.new()
+	waist_mesh.top_radius = 0.31
+	waist_mesh.bottom_radius = 0.36
+	waist_mesh.height = 0.22
+	waist.mesh = waist_mesh
+	waist.position.y = 0.57
+	waist.material_override = _mat(Color("#9a783f"), 0.72, 0.18)
+	player.add_child(waist)
+
+	var belt := MeshInstance3D.new()
+	var belt_mesh := BoxMesh.new()
+	belt_mesh.size = Vector3(0.67, 0.10, 0.43)
+	belt.mesh = belt_mesh
+	belt.position.y = 0.69
+	belt.material_override = _mat(Color("#35251f"), 0.7)
+	player.add_child(belt)
+
+	# Head, hair, moustache and wrapped pagdi.
 	var head := MeshInstance3D.new()
 	var head_mesh := SphereMesh.new()
-	head_mesh.radius = 0.22
-	head_mesh.height = 0.44
+	head_mesh.radius = 0.225
+	head_mesh.height = 0.46
 	head.mesh = head_mesh
-	head.position = Vector3(0,1.78,0)
-	head.material_override = _mat(Color("#9b6a4c"))
+	head.position = Vector3(0, 1.83, -0.015)
+	head.material_override = _mat(Color("#a87555"))
 	player.add_child(head)
+
+	var hair := MeshInstance3D.new()
+	var hair_mesh := SphereMesh.new()
+	hair_mesh.radius = 0.235
+	hair_mesh.height = 0.30
+	hair.mesh = hair_mesh
+	hair.position = Vector3(0, 1.98, 0.045)
+	hair.material_override = _mat(Color("#211c1a"))
+	player.add_child(hair)
+
+	var beard := MeshInstance3D.new()
+	var beard_mesh := SphereMesh.new()
+	beard_mesh.radius = 0.14
+	beard_mesh.height = 0.22
+	beard.mesh = beard_mesh
+	beard.position = Vector3(0, 1.70, -0.13)
+	beard.scale = Vector3(1.0, 0.85, 0.72)
+	beard.material_override = _mat(Color("#29201d"))
+	player.add_child(beard)
+
+	var moustache := MeshInstance3D.new()
+	var moustache_mesh := BoxMesh.new()
+	moustache_mesh.size = Vector3(0.27, 0.045, 0.06)
+	moustache.mesh = moustache_mesh
+	moustache.position = Vector3(0, 1.79, -0.215)
+	moustache.material_override = _mat(Color("#211b19"))
+	player.add_child(moustache)
+
 	var turban := MeshInstance3D.new()
 	var turban_mesh := SphereMesh.new()
-	turban_mesh.radius = 0.25
-	turban_mesh.height = 0.2
+	turban_mesh.radius = 0.255
+	turban_mesh.height = 0.20
 	turban.mesh = turban_mesh
-	turban.position = Vector3(0,1.98,0)
-	turban.material_override = _mat(Color("#b68b45"))
+	turban.position = Vector3(0, 2.08, 0.015)
+	turban.scale = Vector3(1.08, 0.72, 1.0)
+	turban.material_override = _mat(Color("#b77b32"))
 	player.add_child(turban)
+
+	var turban_band := MeshInstance3D.new()
+	var band_mesh := TorusMesh.new()
+	band_mesh.inner_radius = 0.17
+	band_mesh.outer_radius = 0.205
+	turban_band.mesh = band_mesh
+	turban_band.position = Vector3(0, 2.08, 0.015)
+	turban_band.rotation.x = PI * 0.5
+	turban_band.scale = Vector3(1.0, 0.78, 0.72)
+	turban_band.material_override = _mat(Color("#e0bd69"), 0.55, 0.25)
+	player.add_child(turban_band)
+
+	# Cross-body sash and short shoulder cape.
 	var sash := MeshInstance3D.new()
 	var sash_mesh := BoxMesh.new()
-	sash_mesh.size = Vector3(0.58,0.12,0.39)
+	sash_mesh.size = Vector3(0.12, 0.95, 0.48)
 	sash.mesh = sash_mesh
-	sash.position = Vector3(0,1.05,-0.015)
-	sash.material_override = _mat(Color("#9a3e2f"))
+	sash.position = Vector3(0.18, 1.10, -0.18)
+	sash.rotation.z = -0.28
+	sash.material_override = _mat(Color("#c08b45"), 0.7, 0.1)
 	player.add_child(sash)
-	# Simple articulated limbs make the placeholder character visibly animate.
+
+	var cape := MeshInstance3D.new()
+	var cape_mesh := BoxMesh.new()
+	cape_mesh.size = Vector3(0.72, 0.92, 0.12)
+	cape.mesh = cape_mesh
+	cape.position = Vector3(0, 1.12, 0.25)
+	cape.rotation.x = -0.12
+	cape.material_override = _mat(Color("#3a2029"))
+	player.add_child(cape)
+
+	# Four pivoted limbs retain the existing walk/run swing animation.
 	for limb_data in [
-		[Vector3(-0.22, 1.18, 0.0), Color("#8c5d43")],
-		[Vector3(0.22, 1.18, 0.0), Color("#8c5d43")],
-		[Vector3(-0.16, 0.42, 0.0), Color("#493d32")],
-		[Vector3(0.16, 0.42, 0.0), Color("#493d32")]
+		[Vector3(-0.25, 1.22, 0.0), Color("#8e6047"), 0.13, 0.70],
+		[Vector3(0.25, 1.22, 0.0), Color("#8e6047"), 0.13, 0.70],
+		[Vector3(-0.17, 0.43, 0.0), Color("#4a3027"), 0.16, 0.72],
+		[Vector3(0.17, 0.43, 0.0), Color("#4a3027"), 0.16, 0.72]
 	]:
 		var pivot := Node3D.new()
 		pivot.position = limb_data[0]
 		player.add_child(pivot)
 		var limb := MeshInstance3D.new()
 		var limb_mesh := CapsuleMesh.new()
-		limb_mesh.radius = 0.12 if player_limbs.size() < 2 else 0.15
-		limb_mesh.height = 0.62
+		limb_mesh.radius = limb_data[2]
+		limb_mesh.height = limb_data[3]
 		limb.mesh = limb_mesh
 		limb.position.y = -0.28
 		limb.material_override = _mat(limb_data[1])
 		pivot.add_child(limb)
 		player_limbs.append(pivot)
+
+	# Small sheathed sword on the spy's left hip.
+	var scabbard := MeshInstance3D.new()
+	var scabbard_mesh := CylinderMesh.new()
+	scabbard_mesh.top_radius = 0.035
+	scabbard_mesh.bottom_radius = 0.055
+	scabbard_mesh.height = 0.82
+	scabbard.mesh = scabbard_mesh
+	scabbard.position = Vector3(-0.38, 0.68, 0.02)
+	scabbard.rotation.z = -0.28
+	scabbard.material_override = _mat(Color("#292b2b"), 0.45, 0.35)
+	player.add_child(scabbard)
+
+	var guard := MeshInstance3D.new()
+	var guard_mesh := BoxMesh.new()
+	guard_mesh.size = Vector3(0.25, 0.045, 0.07)
+	guard.mesh = guard_mesh
+	guard.position = Vector3(-0.38, 1.08, 0.02)
+	guard.material_override = _mat(Color("#bd9147"), 0.45, 0.4)
+	player.add_child(guard)
+
 	var collision := CollisionShape3D.new()
 	var shape := CapsuleShape3D.new()
 	shape.radius = 0.34
@@ -400,11 +507,11 @@ func _build_player() -> void:
 	collision.shape = shape
 	collision.position.y = 0.85
 	player.add_child(collision)
-	player.position = Vector3(0,0,-11)
+	player.position = Vector3(0, 0, -11)
 	add_child(player)
 
 	camera_pivot = Node3D.new()
-	camera_pivot.position = Vector3(0,1.35,0)
+	camera_pivot.position = Vector3(0, 1.35, 0)
 	camera_pivot.rotation = Vector3(camera_pitch, camera_yaw, 0)
 	player.add_child(camera_pivot)
 	var arm := SpringArm3D.new()
