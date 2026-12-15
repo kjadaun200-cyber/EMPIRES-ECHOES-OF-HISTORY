@@ -32,9 +32,16 @@ func _run_tests() -> void:
 	_check(game.get_node_or_null("Maha Darwaza arch voussoir 00") != null, "segmented gateway arch exists")
 	_check(game.get_node_or_null("Raigad corner bastion drum") != null, "rounded corner bastions exist")
 	_check(game.get_node_or_null("Courtyard basalt paving slab") != null, "courtyard stone paving exists")
+	var cliff_asset := game.get_node_or_null("Raigad Mountainside optimized asset") as Node3D
 	var cliff_visual := game.get_node_or_null("Raigad optimized procedural cliff mesh") as MeshInstance3D
-	_check(cliff_visual != null and cliff_visual.mesh != null, "triangulated cliff rock mesh exists")
-	_check(cliff_visual != null and cliff_visual.mesh.get_surface_count() == 1, "cliff rock surface is a single batched mesh")
+	if OS.get_environment("EMPIRES_REQUIRE_CLIFF_ASSET") == "1":
+		_check(cliff_asset != null, "optimized external Mountainside GLB is integrated")
+	if cliff_asset != null:
+		var optimized_triangles := _count_mesh_triangles(cliff_asset)
+		_check(optimized_triangles > 0 and optimized_triangles <= 65000, "optimized cliff stays within 65K triangles")
+	else:
+		_check(cliff_visual != null and cliff_visual.mesh != null, "procedural cliff fallback mesh exists")
+		_check(cliff_visual != null and cliff_visual.mesh.get_surface_count() == 1, "fallback cliff is a single batched surface")
 	var strata_count := 0
 	var strata_are_visual_only := true
 	for child in game.get_children():
@@ -105,6 +112,14 @@ func _run_tests() -> void:
 
 	print("EMPIRES_FIVE_TESTS_PASSED: scene_meshes, mobile_hud, camera_joystick, gameplay_actions, mission_replay")
 	quit(0)
+
+func _count_mesh_triangles(node: Node) -> int:
+	var total := 0
+	if node is MeshInstance3D and node.mesh != null:
+		total += int(node.mesh.get_faces().size() / 3)
+	for child in node.get_children():
+		total += _count_mesh_triangles(child)
+	return total
 
 func _collect_meshes(node: Node, output: Array) -> void:
 	if node is MeshInstance3D:
