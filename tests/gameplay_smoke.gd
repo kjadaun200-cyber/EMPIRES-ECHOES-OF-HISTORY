@@ -35,10 +35,11 @@ func _run_tests() -> void:
 	var cliff_visual := game.get_node_or_null("Raigad optimized procedural cliff mesh") as MeshInstance3D
 	_check(cliff_visual != null and cliff_visual.mesh != null, "triangulated cliff rock mesh exists")
 	_check(cliff_visual != null and cliff_visual.mesh.get_surface_count() == 1, "cliff rock surface is a single batched mesh")
-	var cliff_collision := game.find_child("Raigad cliff collision proxy", true, false) as StaticBody3D
+	var cliff_collision := _find_named_node(game, "Raigad cliff collision proxy") as StaticBody3D
 	var cliff_collision_shape: CollisionShape3D = null
 	if cliff_collision != null:
-		cliff_collision_shape = cliff_collision.find_child("CollisionShape3D", true, false) as CollisionShape3D
+		cliff_collision_shape = _find_named_node(cliff_collision, "CollisionShape3D") as CollisionShape3D
+	_check(cliff_collision != null, "cliff collision proxy body exists")
 	_check(cliff_collision_shape != null and cliff_collision_shape.shape is BoxShape3D, "cliff keeps a simple climb collision proxy")
 	_check(game.get_node_or_null("Front curtain wall left Body") != null, "left gateway wall segment exists")
 	_check(game.get_node_or_null("Front curtain wall right Body") != null, "right gateway wall segment exists")
@@ -99,3 +100,12 @@ func _collect_meshes(node: Node, output: Array) -> void:
 		output.append(node)
 	for child in node.get_children():
 		_collect_meshes(child, output)
+
+func _find_named_node(node: Node, target_name: String) -> Node:
+	if node.name == target_name:
+		return node
+	for child in node.get_children():
+		var found := _find_named_node(child, target_name)
+		if found != null:
+			return found
+	return null
