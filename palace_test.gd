@@ -311,6 +311,21 @@ func _build_cliff_rock_face() -> void:
 		outcrop.material_override = _mat(Color("#756b5d") if index % 2 == 0 else Color("#847866"), 1.0)
 		add_child(outcrop)
 
+	# Thin staggered basalt strata add readable rock layering without adding
+	# collision bodies or changing the tested climbing route.
+	var strata_tints := [Color("#514c43"), Color("#6b6254"), Color("#807361")]
+	for row in range(4):
+		var strata_y := 2.0 + float(row) * 3.1
+		for segment in range(5):
+			var strata_x := -7.4 + float(segment) * 3.7
+			if row % 2 == 1:
+				strata_x += 0.45
+			var strata_width := 2.8 + float((row + segment) % 3) * 0.45
+			var strata := _box(self, "Cliff basalt strata %02d %02d" % [row, segment],
+				Vector3(strata_x, strata_y, -30.48), Vector3(strata_width, 0.12, 0.10),
+				strata_tints[(row + segment) % strata_tints.size()], false)
+			strata.rotation.z = -0.025 if (row + segment) % 2 == 0 else 0.018
+
 func _build_raigad_architecture_details() -> void:
 	# Repeating dressed-basalt masonry adds scale and material breakup while
 	# remaining lightweight enough for the Android 9 / 4 GB target.
