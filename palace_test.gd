@@ -253,6 +253,7 @@ func _build_cliff_rock_face() -> void:
 	collision_body.position = Vector3(0, 7.0, -30.0)
 	add_child(collision_body)
 	var collision_shape := CollisionShape3D.new()
+	collision_shape.name = "Raigad cliff proxy box shape"
 	var proxy_shape := BoxShape3D.new()
 	proxy_shape.size = Vector3(18.0, 14.0, 1.8)
 	collision_shape.shape = proxy_shape
