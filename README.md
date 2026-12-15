@@ -1,29 +1,33 @@
-# EMPIRES: WORLD GAME
+# EMPIRES: ECHOES OF HISTORY
 
-Android-first historical 3D open-world and empire-simulation game. The current development chapter is the **Maratha Empire**, beginning with a historically grounded Raigad Fort vertical slice around Chhatrapati Shivaji Maharaj's coronation in 1674 CE.
+Android-first historical stealth and empire-simulation game. The active first chapter is the **Maratha Empire**, set around Raigad Fort in 1674 CE.
 
-## Core vision
-- The Raja remains the central player character and decision-maker.
-- A continuous living world, autonomous kingdoms, meaningful political/economic/military consequences and offline world persistence remain the long-term design.
-- The first small playable slice focuses on one historically grounded fort area, one spy character/NPC, a compact fort route and a reconstructed durbar/interior.
-- Raja dialogue and UI are planned in **Marathi, Hindi and English**. Voice playback must use separately reviewed language lines/voices; language choice must not change historical facts.
+## Player and chapter direction
+- The player controls a young Maratha spy/infiltrator, not Shivaji Maharaj or the Raja.
+- Core first-slice actions: explore, move, rotate the camera, jump, climb, hide, run, change disguise, avoid guards, find a sealed dispatch and escape.
+- Dialogue and interface are planned in **Marathi, Hindi and English**. Historical facts must remain consistent across languages.
+- The wider long-term vision includes living worlds, autonomous kingdoms, politics, economy, diplomacy, armies, naval systems and offline persistence. These are not yet implemented.
 
-## Current prototype status
-- Godot 4 project using the mobile-compatible Compatibility renderer.
-- Existing Chola/Thanjavur procedural greybox is legacy prototype content and is **not yet converted** to the Maratha setting.
-- No claim of photorealistic character, finished fort, rigged animations or real-device performance until those assets are imported and tested.
-- Android CI validates and exports a debug APK; a successful CI export does not prove the APK has been installed or tested on the target phone.
+## Current prototype — honest status
+- Engine: Godot 4.3, GDScript, Android Compatibility renderer.
+- Current scene: `Palace_Test.tscn`, with the gameplay script in `palace_test.gd`.
+- The current Raigad-inspired environment is a **procedural blockout/reconstruction study**: courtyard, walls, gate, durbar platform, records chamber, water tank, cliff route and basic set dressing.
+- The current character uses a 13-bone skeleton foundation with bone-attached procedural body segments. It is **not yet a production skinned/weighted character model** and does not have final motion-capture-quality animation.
+- The fort is **not photorealistic or historically survey-accurate yet**. Replace placeholder geometry with researched modular stone/wood architecture, terrain and licensed 3D assets in later passes.
+- Some landmarks and room layouts are evidence-led reconstructions; label content as **VERIFIED / RECONSTRUCTION / SPECULATION** rather than presenting uncertain details as fact.
+- CI currently validates project import, graphical startup, five gameplay/scene checks, joystick movement, jump, full climb traversal, rig pose changes and Android debug APK export/signature.
+- CI success does **not** prove installation, touch behaviour, frame rate, thermal performance or visual quality on a physical phone. Target device for later validation: Android 9, 4 GB RAM.
 
-## First Maratha chapter — proposed baseline
+## First chapter reference
 - **Place:** Raigad Fort, Maharashtra.
-- **Time:** around 1674 CE, the year Raigad became Shivaji Maharaj's capital and hosted his coronation.
-- **Evidence-led landmarks:** Maha Darwaza, Nagarkhana Darwaja, durbar/simhasana area, Bazar Peth, Jagadishwar temple, Gangasagar tank, fort walls and bastions.
-- **Evidence labels:** VERIFIED / RECONSTRUCTION / SPECULATION. Surviving remains and official descriptions guide the environment; exact room interiors, furnishings, spy routes and missing structures must be labelled as reconstruction or speculation.
+- **Period:** around 1674 CE.
+- **Landmarks to research:** Maha Darwaza, Nagarkhana Darwaja, durbar/simhasana area, Bazar Peth, Jagadishwar temple, Gangasagar tank, fort walls and bastions.
+- Exact room interiors, furnishings, spy routes and missing structures must be labelled as reconstruction or speculation unless supported by reliable historical evidence.
 
 ## Development and asset policy
-- Free-first pipeline: Godot 4, Blender, GLB/glTF, CC0 PBR materials/models/animations where suitable.
-- Candidate libraries: Poly Haven, ambientCG, 3D Valley and Mixamo. Check the exact asset's licence and technical compatibility before importing.
-- Target device constraints: Android 9, 4 GB RAM. Use LODs, compressed textures, mobile-friendly lighting and modest scene sizes.
-- Preserve the existing GitHub project structure and any existing committees/boards. Do not merge this project with the separate EMPIRES Trading AI repository.
+- Free-first pipeline: Godot 4, Blender, GLB/glTF and suitable CC0 or otherwise properly licensed PBR materials, models and animations.
+- Candidate libraries include Poly Haven, ambientCG, 3D Valley and Mixamo. Verify each asset's licence, attribution requirements and technical compatibility before use.
+- Keep Android 9 / 4 GB RAM in mind: use LODs, compressed textures, mobile-friendly lighting and controlled scene complexity.
+- Keep this game repository separate from the EMPIRES Trading AI and EMPIRES-JARVIS projects.
 
-Open this folder in Godot 4. Main scene remains `Palace_Test.tscn` until the Maratha scene replacement is built and validated.
+Open this folder in Godot 4. The main scene remains `Palace_Test.tscn` while the Maratha chapter is developed and validated.
