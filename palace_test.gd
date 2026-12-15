@@ -815,9 +815,11 @@ func _physics_process(delta: float) -> void:
 		jump_button.visible = false
 		if input.length() > 1.0:
 			input = input.normalized()
-		player.velocity = Vector3(input.x * 1.55, -input.y * 2.15, 0.0)
-		player.position.z = -29.5
-		player.move_and_slide()
+		# Move along the climb surface directly; wall collision blocks CharacterBody vertical motion.
+		player.velocity = Vector3.ZERO
+		player.position.x += input.x * 1.55 * delta
+		player.position.y += -input.y * 2.15 * delta
+		player.position.z = -29.0
 		player.position.y = clampf(player.position.y, 0.0, 14.4)
 		if player.position.y >= 14.35 and input.y < 0.0:
 			player.position.y = 14.4
@@ -959,7 +961,7 @@ func _on_climb() -> void:
 		is_climbing = true
 		is_running = false
 		is_hidden = false
-		player.position.z = -29.5
+		player.position.z = -29.0
 		player.velocity = Vector3.ZERO
 		climb_button.text = "LET GO"
 		_show_message("Climbing: move the left joystick UP to climb, LEFT/RIGHT to traverse.")
