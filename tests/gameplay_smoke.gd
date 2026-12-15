@@ -35,6 +35,15 @@ func _run_tests() -> void:
 	var cliff_visual := game.get_node_or_null("Raigad optimized procedural cliff mesh") as MeshInstance3D
 	_check(cliff_visual != null and cliff_visual.mesh != null, "triangulated cliff rock mesh exists")
 	_check(cliff_visual != null and cliff_visual.mesh.get_surface_count() == 1, "cliff rock surface is a single batched mesh")
+	var strata_count := 0
+	var strata_are_visual_only := true
+	for child in game.get_children():
+		if child.name.begins_with("Cliff basalt strata"):
+			strata_count += 1
+			if not (child is MeshInstance3D):
+				strata_are_visual_only = false
+	_check(strata_count == 20, "cliff has 20 staggered basalt strata details")
+	_check(strata_are_visual_only, "cliff strata add no collision bodies")
 	var cliff_collision := _find_named_node(game, "Raigad cliff collision proxy") as StaticBody3D
 	var has_box_collision := false
 	if cliff_collision != null:
