@@ -565,25 +565,9 @@ func _build_player() -> void:
 	cape.material_override = _mat(Color("#3a2029"))
 	player.add_child(cape)
 
-	# Four pivoted limbs retain the existing walk/run swing animation.
-	for limb_data in [
-		[Vector3(-0.25, 1.22, 0.0), Color("#8e6047"), 0.13, 0.70],
-		[Vector3(0.25, 1.22, 0.0), Color("#8e6047"), 0.13, 0.70],
-		[Vector3(-0.17, 0.43, 0.0), Color("#4a3027"), 0.16, 0.72],
-		[Vector3(0.17, 0.43, 0.0), Color("#4a3027"), 0.16, 0.72]
-	]:
-		var pivot := Node3D.new()
-		pivot.position = limb_data[0]
-		player.add_child(pivot)
-		var limb := MeshInstance3D.new()
-		var limb_mesh := CapsuleMesh.new()
-		limb_mesh.radius = limb_data[2]
-		limb_mesh.height = limb_data[3]
-		limb.mesh = limb_mesh
-		limb.position.y = -0.28
-		limb.material_override = _mat(limb_data[1])
-		pivot.add_child(limb)
-		player_limbs.append(pivot)
+	# Limb geometry is supplied only by the Skeleton3D BoneAttachment3D nodes above.
+	# Do not add the old pivot limbs as well: that created doubled arms and legs.
+	player_limbs.clear()
 
 	# Small sheathed sword on the spy's left hip.
 	var scabbard := MeshInstance3D.new()
@@ -832,9 +816,15 @@ func _physics_process(delta: float) -> void:
 		if input.length() > 1.0:
 			input = input.normalized()
 		player.velocity = Vector3(input.x * 1.55, -input.y * 2.15, 0.0)
-		player.position.z = -28.65
+		player.position.z = -29.5
 		player.move_and_slide()
-		player.position.y = clampf(player.position.y, 0.0, 13.35)
+		player.position.y = clampf(player.position.y, 0.0, 14.4)
+		if player.position.y >= 14.35 and input.y < 0.0:
+			player.position.y = 14.4
+			is_climbing = false
+			player.velocity = Vector3.ZERO
+			climb_button.text = "CLIMB"
+			_show_message("You reached the upper landing.")
 		player.rotation.y = 0.0
 		walk_clock += delta * 9.0
 		if player_limbs.size() == 4:
@@ -969,7 +959,7 @@ func _on_climb() -> void:
 		is_climbing = true
 		is_running = false
 		is_hidden = false
-		player.position.z = -28.65
+		player.position.z = -29.5
 		player.velocity = Vector3.ZERO
 		climb_button.text = "LET GO"
 		_show_message("Climbing: move the left joystick UP to climb, LEFT/RIGHT to traverse.")
