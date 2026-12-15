@@ -259,39 +259,53 @@ func _build_cliff_rock_face() -> void:
 	collision_shape.shape = proxy_shape
 	collision_body.add_child(collision_shape)
 
-	var surface_tool := SurfaceTool.new()
-	surface_tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var columns := 12
-	var rows := 9
-	for row in range(rows):
-		for column in range(columns):
-			var x0 := -9.0 + 18.0 * float(column) / float(columns)
-			var x1 := -9.0 + 18.0 * float(column + 1) / float(columns)
-			var y0 := -7.0 + 14.0 * float(row) / float(rows)
-			var y1 := -7.0 + 14.0 * float(row + 1) / float(rows)
-			var z00 := -0.92 + sin(float(column) * 1.71 + float(row) * 0.63) * 0.34 + cos(float(row) * 1.27) * 0.18
-			var z10 := -0.92 + sin(float(column + 1) * 1.71 + float(row) * 0.63) * 0.34 + cos(float(row) * 1.27) * 0.18
-			var z01 := -0.92 + sin(float(column) * 1.71 + float(row + 1) * 0.63) * 0.34 + cos(float(row + 1) * 1.27) * 0.18
-			var z11 := -0.92 + sin(float(column + 1) * 1.71 + float(row + 1) * 0.63) * 0.34 + cos(float(row + 1) * 1.27) * 0.18
-			var a := Vector3(x0, y0, z00)
-			var b := Vector3(x1, y0, z10)
-			var c := Vector3(x0, y1, z01)
-			var d := Vector3(x1, y1, z11)
-			# Winding faces outward toward the playable approach.
-			surface_tool.add_vertex(a)
-			surface_tool.add_vertex(c)
-			surface_tool.add_vertex(b)
-			surface_tool.add_vertex(b)
-			surface_tool.add_vertex(c)
-			surface_tool.add_vertex(d)
-	surface_tool.generate_normals()
-	var cliff_mesh := surface_tool.commit()
-	var cliff_visual := MeshInstance3D.new()
-	cliff_visual.name = "Raigad optimized procedural cliff mesh"
-	cliff_visual.mesh = cliff_mesh
-	cliff_visual.position = Vector3(0, 7.0, -30.0)
-	cliff_visual.material_override = _mat(Color("#625b50"), 0.98)
-	add_child(cliff_visual)
+	var optimized_cliff_scene := load("res://assets/raigad/mountainside_mobile.glb") as PackedScene
+	if optimized_cliff_scene != null:
+		var optimized_cliff_instance := optimized_cliff_scene.instantiate() as Node3D
+		if optimized_cliff_instance != null:
+			optimized_cliff_instance.name = "Raigad Mountainside optimized asset"
+			optimized_cliff_instance.position = Vector3(0, 7.0, -30.0)
+			optimized_cliff_instance.scale = Vector3(1.76, 1.34, 0.36)
+			add_child(optimized_cliff_instance)
+		else:
+			optimized_cliff_scene = null
+	if optimized_cliff_scene == null:
+		# Development fallback: preserve the tested silhouette when the CI-fetched
+		# external asset is not present in a local checkout.
+		var surface_tool := SurfaceTool.new()
+		surface_tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var columns := 12
+		var rows := 9
+		for row in range(rows):
+			for column in range(columns):
+				var x0 := -9.0 + 18.0 * float(column) / float(columns)
+				var x1 := -9.0 + 18.0 * float(column + 1) / float(columns)
+				var y0 := -7.0 + 14.0 * float(row) / float(rows)
+				var y1 := -7.0 + 14.0 * float(row + 1) / float(rows)
+				var z00 := -0.92 + sin(float(column) * 1.71 + float(row) * 0.63) * 0.34 + cos(float(row) * 1.27) * 0.18
+				var z10 := -0.92 + sin(float(column + 1) * 1.71 + float(row) * 0.63) * 0.34 + cos(float(row) * 1.27) * 0.18
+				var z01 := -0.92 + sin(float(column) * 1.71 + float(row + 1) * 0.63) * 0.34 + cos(float(row + 1) * 1.27) * 0.18
+				var z11 := -0.92 + sin(float(column + 1) * 1.71 + float(row + 1) * 0.63) * 0.34 + cos(float(row + 1) * 1.27) * 0.18
+				var a := Vector3(x0, y0, z00)
+				var b := Vector3(x1, y0, z10)
+				var c := Vector3(x0, y1, z01)
+				var d := Vector3(x1, y1, z11)
+				# Winding faces outward toward the playable approach.
+				surface_tool.add_vertex(a)
+				surface_tool.add_vertex(c)
+				surface_tool.add_vertex(b)
+				surface_tool.add_vertex(b)
+				surface_tool.add_vertex(c)
+				surface_tool.add_vertex(d)
+		surface_tool.generate_normals()
+		var cliff_mesh := surface_tool.commit()
+		var cliff_visual := MeshInstance3D.new()
+		cliff_visual.name = "Raigad optimized procedural cliff mesh"
+		cliff_visual.mesh = cliff_mesh
+		cliff_visual.position = Vector3(0, 7.0, -30.0)
+		cliff_visual.material_override = _mat(Color("#625b50"), 0.98)
+		add_child(cliff_visual)
+
 
 	# Sparse low-poly basalt outcrops break the silhouette without adding
 	# hundreds of nodes or any extra collision bodies.
