@@ -202,7 +202,7 @@ func _build_world() -> void:
 
 	# Provisional cliff face and a short vertical climbing route beyond the Maha Darwaza approach.
 	# This is gameplay geometry only; replace with researched terrain meshes and licensed rock assets.
-	_box(self,"Raigad approach cliff face",Vector3(0,7.0,-30.0),Vector3(18.0,14.0,1.8),Color("#625b50"))
+	_build_cliff_rock_face()
 	_box(self,"Cliff top landing",Vector3(0,14.1,-31.6),Vector3(18.0,0.6,5.0),Color("#756b59"))
 	for x in [-7.0,-3.5,0.0,3.5,7.0]:
 		for y in [2.0,4.8,7.6,10.4]:
@@ -244,6 +244,71 @@ func _build_world() -> void:
 	# Cinematic set dressing: lightweight banners, gate torches and warm point lights.
 	_build_cinematic_props()
 	_build_raigad_architecture_details()
+
+func _build_cliff_rock_face() -> void:
+	# Keep a simple invisible collision proxy for reliable mobile climbing, but
+	# replace the visible cuboid with a deterministic triangulated rock surface.
+	var collision_body := StaticBody3D.new()
+	collision_body.name = "Raigad cliff collision proxy"
+	collision_body.position = Vector3(0, 7.0, -30.0)
+	add_child(collision_body)
+	var collision_shape := CollisionShape3D.new()
+	var proxy_shape := BoxShape3D.new()
+	proxy_shape.size = Vector3(18.0, 14.0, 1.8)
+	collision_shape.shape = proxy_shape
+	collision_body.add_child(collision_shape)
+
+	var surface_tool := SurfaceTool.new()
+	surface_tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var columns := 12
+	var rows := 9
+	for row in range(rows):
+		for column in range(columns):
+			var x0 := -9.0 + 18.0 * float(column) / float(columns)
+			var x1 := -9.0 + 18.0 * float(column + 1) / float(columns)
+			var y0 := -7.0 + 14.0 * float(row) / float(rows)
+			var y1 := -7.0 + 14.0 * float(row + 1) / float(rows)
+			var z00 := -0.92 + sin(float(column) * 1.71 + float(row) * 0.63) * 0.34 + cos(float(row) * 1.27) * 0.18
+			var z10 := -0.92 + sin(float(column + 1) * 1.71 + float(row) * 0.63) * 0.34 + cos(float(row) * 1.27) * 0.18
+			var z01 := -0.92 + sin(float(column) * 1.71 + float(row + 1) * 0.63) * 0.34 + cos(float(row + 1) * 1.27) * 0.18
+			var z11 := -0.92 + sin(float(column + 1) * 1.71 + float(row + 1) * 0.63) * 0.34 + cos(float(row + 1) * 1.27) * 0.18
+			var a := Vector3(x0, y0, z00)
+			var b := Vector3(x1, y0, z10)
+			var c := Vector3(x0, y1, z01)
+			var d := Vector3(x1, y1, z11)
+			# Winding faces outward toward the playable approach.
+			surface_tool.add_vertex(a)
+			surface_tool.add_vertex(c)
+			surface_tool.add_vertex(b)
+			surface_tool.add_vertex(b)
+			surface_tool.add_vertex(c)
+			surface_tool.add_vertex(d)
+	surface_tool.generate_normals()
+	var cliff_mesh := surface_tool.commit()
+	var cliff_visual := MeshInstance3D.new()
+	cliff_visual.name = "Raigad optimized procedural cliff mesh"
+	cliff_visual.mesh = cliff_mesh
+	cliff_visual.position = Vector3(0, 7.0, -30.0)
+	cliff_visual.material_override = _mat(Color("#625b50"), 0.98)
+	add_child(cliff_visual)
+
+	# Sparse low-poly basalt outcrops break the silhouette without adding
+	# hundreds of nodes or any extra collision bodies.
+	for index in range(10):
+		var outcrop := MeshInstance3D.new()
+		outcrop.name = "Cliff basalt outcrop %02d" % index
+		var rock := SphereMesh.new()
+		rock.radial_segments = 7
+		rock.rings = 4
+		rock.radius = 1.0
+		rock.height = 1.6
+		outcrop.mesh = rock
+		var x := -8.0 + float((index * 7) % 15)
+		var y := -5.8 + float((index * 11) % 12)
+		outcrop.position = Vector3(x, y + 7.0, -30.85 - float(index % 3) * 0.12)
+		outcrop.scale = Vector3(1.2 + float(index % 3) * 0.25, 0.75 + float(index % 2) * 0.2, 0.42)
+		outcrop.material_override = _mat(Color("#756b5d") if index % 2 == 0 else Color("#847866"), 1.0)
+		add_child(outcrop)
 
 func _build_raigad_architecture_details() -> void:
 	# Repeating dressed-basalt masonry adds scale and material breakup while
