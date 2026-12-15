@@ -26,7 +26,7 @@ Poly Haven states that its assets are CC0 and may be used commercially without a
 
 ### Import caution
 
-The triangle counts above are the figures shown on the Poly Haven source pages, not a measured count for every downloadable format or LOD. Before choosing a file, inspect the exact GLB/glTF export in Blender or Godot, record its actual triangle count and texture dimensions, and generate a mobile LOD/collision proxy. The Mountainside source is a hero reference only until that optimization is complete. The 1K ambientCG JPG sets are the sensible first texture test; avoid downloading or packaging 4K/8K maps for the initial Android build.
+The Poly Haven page reports 288K source tris, while the downloaded 1K glTF measured 153,472 triangles in Build #93. Blender reduced that actual input to 54,999 triangles; the exported embedded-texture GLB was 4.28 MB. These measured values apply to the exact 1K file fetched by the current pipeline, not every downloadable format or LOD. The 1K ambientCG JPG sets are the sensible first texture test; avoid downloading or packaging 4K/8K maps for the initial Android build.
 
 ## Integration order
 
