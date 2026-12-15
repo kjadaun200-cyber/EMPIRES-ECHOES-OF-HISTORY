@@ -39,6 +39,17 @@ func _run_rig_tests() -> void:
 		push_error("RIG_FAIL: player rig reference metadata missing")
 		quit(1)
 		return
-	print("PASS: 13-bone skeleton and 8 bone-attached procedural limb segments")
-	print("EMPIRES_RIG_FOUNDATION_PASSED: skeleton, bone_names, player_reference, attached_segments")
+	game._animate_humanoid_rig(0.6, false)
+	var upper_arm_index := rig.find_bone("UpperArm_L")
+	if upper_arm_index < 0 or absf(rig.get_bone_pose_rotation(upper_arm_index).get_euler().x) < 0.1:
+		push_error("RIG_FAIL: walking animation did not rotate upper arm bone")
+		quit(1)
+		return
+	game._animate_humanoid_rig(0.5, true)
+	if absf(rig.get_bone_pose_rotation(upper_arm_index).get_euler().x) < 0.1:
+		push_error("RIG_FAIL: climbing animation did not pose upper arm bone")
+		quit(1)
+		return
+	print("PASS: 13-bone skeleton, 8 attached segments and walk/climb bone poses")
+	print("EMPIRES_RIG_FOUNDATION_PASSED: skeleton, bone_names, player_reference, attached_segments, animations")
 	quit(0)
