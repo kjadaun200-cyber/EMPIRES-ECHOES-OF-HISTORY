@@ -21,7 +21,7 @@ def main():
     if not mesh_objects:
         raise RuntimeError("Poly Haven glTF imported without mesh objects")
 
-    source_triangles = sum(len(obj.data.polygons) for obj in mesh_objects)
+    source_triangles = sum(sum(max(1, len(poly.vertices) - 2) for poly in obj.data.polygons) for obj in mesh_objects)
     # Keep a single hero cliff below the mobile target; retain UVs/materials.
     ratio = min(1.0, 55000.0 / max(1, source_triangles))
     for obj in mesh_objects:
@@ -34,7 +34,7 @@ def main():
         bpy.ops.object.modifier_apply(modifier=modifier.name)
         obj.select_set(False)
 
-    optimized_triangles = sum(len(obj.data.polygons) for obj in mesh_objects)
+    optimized_triangles = sum(sum(max(1, len(poly.vertices) - 2) for poly in obj.data.polygons) for obj in mesh_objects)
     if optimized_triangles > 65000:
         raise RuntimeError(f"Optimized cliff exceeds 65K triangles: {optimized_triangles}")
 
