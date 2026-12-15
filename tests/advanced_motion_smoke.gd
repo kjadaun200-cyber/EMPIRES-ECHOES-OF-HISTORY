@@ -76,6 +76,23 @@ func _run_motion_tests() -> void:
 		push_error("ADVANCED_MOTION_FAIL: climbing input did not move player upward")
 		quit(1)
 		return
-	print("PASS: climb state and vertical traversal")
-	print("EMPIRES_ADVANCED_MOTION_PASSED: joystick_motion, jump_physics, climb_traversal")
+	print("PASS: climb state and initial vertical traversal")
+
+	# Continue the climb to verify that the spy can actually reach the upper landing.
+	game.joystick_touch = 2
+	game.move_vector = Vector2(0, -1)
+	for i in range(500):
+		await physics_frame
+	game.joystick_touch = -1
+	game.move_vector = Vector2.ZERO
+	if game.player.position.y < 14.0:
+		push_error("ADVANCED_MOTION_FAIL: player could not reach the upper landing")
+		quit(1)
+		return
+	if game.is_climbing:
+		push_error("ADVANCED_MOTION_FAIL: climb state did not finish at the upper landing")
+		quit(1)
+		return
+	print("PASS: full climb reaches upper landing and exits climb state")
+	print("EMPIRES_ADVANCED_MOTION_PASSED: joystick_motion, jump_physics, climb_traversal, upper_landing")
 	quit(0)
