@@ -33,6 +33,7 @@ var joystick_pad: Control
 var is_hidden := false
 var is_running := false
 var disguise := "Trader"
+var player_animator: AnimationPlayer
 
 func _ready() -> void:
 	_build_world()
@@ -775,6 +776,62 @@ func _build_player() -> void:
 	camera.fov = 72
 	arm.add_child(camera)
 	camera.current = true
+	_install_production_human(player, false)
+
+func _find_animation_player(root: Node) -> AnimationPlayer:
+	for child in root.get_children():
+		if child is AnimationPlayer:
+			return child as AnimationPlayer
+		var nested := _find_animation_player(child)
+		if nested != null:
+			return nested
+	return null
+
+func _install_production_human(target: Node3D, is_guard: bool) -> bool:
+	var asset_path := "res://assets/characters/maratha_human_mobile.glb"
+	if not ResourceLoader.exists(asset_path):
+		return false
+	var packed := load(asset_path) as PackedScene
+	if packed == null:
+		push_warning("Production human GLB could not be loaded; procedural fallback remains active.")
+		return false
+	var model := packed.instantiate() as Node3D
+	if model == null:
+		push_warning("Production human GLB root is not Node3D; procedural fallback remains active.")
+		return false
+	# Keep physics and camera nodes intact; hide only the temporary procedural visuals.
+	for child in target.get_children():
+		if child is CollisionShape3D or child == camera_pivot:
+			continue
+		if child is Node3D:
+			child.visible = false
+	model.name = "CC0 Rigged Human Character"
+	model.position = Vector3.ZERO
+	model.scale = Vector3.ONE
+	target.add_child(model)
+	target.set_meta("production_human_model", true)
+	target.set_meta("production_human_source", "Grab3D Man Base Mesh — CC0 1.0")
+	var animator := _find_animation_player(model)
+	if not is_guard:
+		player_animator = animator
+	if animator != null:
+		if is_guard and animator.has_animation("Walk"):
+			animator.play("Walk")
+		elif not is_guard and animator.has_animation("Walk"):
+			animator.play("Walk")
+			animator.pause()
+	return true
+
+func _update_production_player_animation() -> void:
+	if player_animator == null:
+		return
+	var horizontal_speed := Vector2(player.velocity.x, player.velocity.z).length()
+	var wanted := "Run" if is_running else "Walk"
+	if horizontal_speed > 0.35 and player_animator.has_animation(wanted):
+		if player_animator.current_animation != wanted or not player_animator.is_playing():
+			player_animator.play(wanted)
+	elif player_animator.is_playing():
+		player_animator.pause()
 
 func _build_guards() -> void:
 	for i in range(4):
@@ -834,6 +891,7 @@ func _build_guards() -> void:
 		g.set_meta("origin",g.position)
 		g.set_meta("phase",float(i)*1.7)
 		add_child(g)
+		_install_production_human(g, true)
 		guards.append(g)
 
 func _build_hud() -> void:
@@ -1000,6 +1058,7 @@ func _physics_process(delta: float) -> void:
 			player_limbs[2].rotation.x = 0.35
 			player_limbs[3].rotation.x = 0.35
 		_animate_humanoid_rig(sin(walk_clock) * 0.55, true)
+		_update_production_player_animation()
 		return
 	if input.length() > 1.0:
 		input = input.normalized()
@@ -1032,6 +1091,7 @@ func _physics_process(delta: float) -> void:
 		player_limbs[2].rotation.x = -swing
 		player_limbs[3].rotation.x = swing
 	_animate_humanoid_rig(swing, false)
+	_update_production_player_animation()
 
 	var nearest_guard := INF
 	for i in range(guards.size()):
