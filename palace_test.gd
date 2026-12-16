@@ -1095,7 +1095,7 @@ func _on_replay() -> void:
 	player.position = Vector3(0,0,-11)
 	player.velocity = Vector3.ZERO
 	camera_yaw = 0.0
-	camera_pitch = -0.30
+	camera_pitch = -0.18
 	camera_pivot.rotation = Vector3(camera_pitch,camera_yaw,0)
 	intel_found = false
 	mission_done = false
