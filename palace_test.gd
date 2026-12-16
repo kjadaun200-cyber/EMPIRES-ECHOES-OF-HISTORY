@@ -4,7 +4,7 @@ extends Node3D
 var player: CharacterBody3D
 var camera_pivot: Node3D
 var camera_yaw := 0.0
-var camera_pitch := -0.18
+var camera_pitch := -0.35
 var guards: Array[Node3D] = []
 var player_limbs: Array[Node3D] = []
 var walk_clock := 0.0
@@ -761,12 +761,12 @@ func _build_player() -> void:
 	add_child(player)
 
 	camera_pivot = Node3D.new()
-	camera_pivot.position = Vector3(0, 1.55, 0)
+	camera_pivot.position = Vector3(0, 1.68, 0)
 	camera_pivot.rotation = Vector3(camera_pitch, camera_yaw, 0)
 	player.add_child(camera_pivot)
 	var arm := SpringArm3D.new()
 	arm.name = "Camera Collision Boom"
-	arm.spring_length = 4.8
+	arm.spring_length = 4.4
 	arm.margin = 0.35
 	arm.collision_mask = 1
 	camera_pivot.add_child(arm)
@@ -966,7 +966,7 @@ func _on_camera_input(event: InputEvent) -> void:
 		var delta_pos: Vector2 = event.position - last_camera_pos
 		last_camera_pos = event.position
 		camera_yaw -= delta_pos.x * 0.007
-		camera_pitch = clampf(camera_pitch - delta_pos.y * 0.0035, -0.65, 0.18)
+		camera_pitch = clampf(camera_pitch - delta_pos.y * 0.0045, -1.25, 0.32)
 		camera_pivot.rotation = Vector3(camera_pitch, camera_yaw, 0)
 
 func _physics_process(delta: float) -> void:
@@ -987,6 +987,7 @@ func _physics_process(delta: float) -> void:
 		player.position.y = clampf(player.position.y, 0.0, 14.4)
 		if player.position.y >= 14.35 and input.y < 0.0:
 			player.position.y = 14.4
+			player.position.z = -30.0
 			is_climbing = false
 			player.velocity = Vector3.ZERO
 			climb_button.text = "CLIMB"
@@ -1095,7 +1096,7 @@ func _on_replay() -> void:
 	player.position = Vector3(0,0,-11)
 	player.velocity = Vector3.ZERO
 	camera_yaw = 0.0
-	camera_pitch = -0.18
+	camera_pitch = -0.35
 	camera_pivot.rotation = Vector3(camera_pitch,camera_yaw,0)
 	intel_found = false
 	mission_done = false
