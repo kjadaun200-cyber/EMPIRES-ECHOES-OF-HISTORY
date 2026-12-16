@@ -4,7 +4,7 @@ extends Node3D
 var player: CharacterBody3D
 var camera_pivot: Node3D
 var camera_yaw := 0.0
-var camera_pitch := -0.30
+var camera_pitch := -0.18
 var guards: Array[Node3D] = []
 var player_limbs: Array[Node3D] = []
 var walk_clock := 0.0
@@ -119,7 +119,7 @@ func _build_world() -> void:
 	e.background_color = Color("#8fa8b0")
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	e.ambient_light_color = Color("#d9c8a7")
-	e.ambient_light_energy = 0.56
+	e.ambient_light_energy = 0.42
 	e.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	e.fog_enabled = true
 	e.fog_light_color = Color("#c7ae88")
@@ -128,13 +128,17 @@ func _build_world() -> void:
 	add_child(env)
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-48, -32, 0)
-	sun.light_energy = 1.05
+	sun.light_energy = 0.78
 	sun.shadow_enabled = true
+	sun.shadow_bias = 0.06
+	sun.directional_shadow_max_distance = 55.0
 	add_child(sun)
 	_build_sahyadri_backdrop()
 
 	# Raigad hill-fort courtyard and perimeter-wall blockout.
-	_box(self, "Raigad fort courtyard blockout", Vector3(0,-0.28,0), Vector3(38,0.55,38), Color("#887b68"))
+	# One continuous collision floor covers the courtyard and outer gate approach.
+	# The old courtyard-only floor ended at the gate, so the player fell below terrain.
+	_box(self, "Raigad continuous playable ground", Vector3(0,-0.28,-8.0), Vector3(60,0.55,82), Color("#887b68"))
 	for x in [-18.5,18.5]:
 		_box(self,"Fort curtain wall blockout",Vector3(x,2.1,0),Vector3(1.0,4.2,37),Color("#8c7860"))
 	# Keep the Maha Darwaza passage physically open: split the north curtain wall
@@ -757,18 +761,18 @@ func _build_player() -> void:
 	add_child(player)
 
 	camera_pivot = Node3D.new()
-	camera_pivot.position = Vector3(0, 1.35, 0)
+	camera_pivot.position = Vector3(0, 1.55, 0)
 	camera_pivot.rotation = Vector3(camera_pitch, camera_yaw, 0)
 	player.add_child(camera_pivot)
 	var arm := SpringArm3D.new()
 	arm.name = "Camera Collision Boom"
-	arm.spring_length = 6.5
-	arm.margin = 0.25
+	arm.spring_length = 4.8
+	arm.margin = 0.35
 	arm.collision_mask = 1
 	camera_pivot.add_child(arm)
 	var camera := Camera3D.new()
 	camera.position = Vector3.ZERO
-	camera.fov = 68
+	camera.fov = 72
 	arm.add_child(camera)
 	camera.current = true
 
@@ -936,8 +940,11 @@ func _on_joystick_input(event: InputEvent) -> void:
 func _update_stick(pos: Vector2) -> void:
 	if joystick_pad == null:
 		return
-	var offset: Vector2 = pos - joystick_pad.size * 0.5
-	var radius: float = minf(joystick_pad.size.x, joystick_pad.size.y) * 0.38
+	# Touch positions are viewport-global; convert relative to the actual pad rectangle.
+	# Using only half the panel size ignored its bottom-left screen offset.
+	var pad_rect := joystick_pad.get_global_rect()
+	var offset: Vector2 = pos - pad_rect.get_center()
+	var radius: float = minf(pad_rect.size.x, pad_rect.size.y) * 0.38
 	var distance := offset.length()
 	if distance < radius * 0.12:
 		move_vector = Vector2.ZERO
@@ -958,8 +965,8 @@ func _on_camera_input(event: InputEvent) -> void:
 	elif event is InputEventScreenDrag and event.index == camera_touch:
 		var delta_pos: Vector2 = event.position - last_camera_pos
 		last_camera_pos = event.position
-		camera_yaw -= delta_pos.x * 0.009
-		camera_pitch = clampf(camera_pitch - delta_pos.y * 0.004, -0.85, 0.55)
+		camera_yaw -= delta_pos.x * 0.007
+		camera_pitch = clampf(camera_pitch - delta_pos.y * 0.0035, -0.65, 0.18)
 		camera_pivot.rotation = Vector3(camera_pitch, camera_yaw, 0)
 
 func _physics_process(delta: float) -> void:
@@ -1006,8 +1013,14 @@ func _physics_process(delta: float) -> void:
 		# Only cancel downward velocity on landing; preserve positive jump impulse.
 		player.velocity.y = 0.0
 	player.move_and_slide()
-	player.position.x = clampf(player.position.x, -16.5, 16.5)
-	player.position.z = clampf(player.position.z, -33.0, 16.5)
+	player.position.x = clampf(player.position.x, -24.5, 24.5)
+	player.position.z = clampf(player.position.z, -45.0, 24.0)
+	# Last-resort recovery if a future level edit creates a hole in the terrain.
+	if player.global_position.y < -2.0:
+		player.global_position = Vector3(0, 0.0, -11.0)
+		player.velocity = Vector3.ZERO
+		is_climbing = false
+		_show_message("You were returned to safe ground.")
 	if direction.length_squared() > 0.02:
 		player.rotation.y = lerp_angle(player.rotation.y, atan2(-direction.x,-direction.z), delta*8.0)
 		walk_clock += delta * (8.0 if is_running else 5.2)
