@@ -135,16 +135,10 @@ jobs:
           fi
           grep -q "EMPIRES_RIG_FOUNDATION_PASSED:" /tmp/rig-foundation.log
 
-      - name: Export Android debug APK
+      # APK export and upload are intentionally disabled until the quality gate is met:
+      # production rigged human GLB characters + animations, realistic Raigad fort asset kit,
+      # lighting/material pass, camera and controls acceptance, and target-device validation.
+      - name: APK release gate (intentionally blocked)
         run: |
-          mkdir -p build
-          godot --headless --verbose --path . --export-debug "Android" build/EMPIRES-Android-debug.apk
-          test -s build/EMPIRES-Android-debug.apk
-
-      - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: EMPIRES-Android-debug
-          path: build/EMPIRES-Android-debug.apk
-          if-no-files-found: error
-          retention-days: 14
+          echo "APK export is intentionally disabled. Do not publish a new APK until the realistic character and fort quality gate is approved."
+          echo "CI continues to validate imports, rendering startup, gameplay, movement, camera, and rig foundations."
