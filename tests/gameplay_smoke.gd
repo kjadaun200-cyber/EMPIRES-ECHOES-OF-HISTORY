@@ -83,13 +83,25 @@ func _run_tests() -> void:
 	drag.position = Vector2(430, 210)
 	game._on_camera_input(drag)
 	_check(not is_equal_approx(game.camera_yaw, old_yaw), "camera drag rotates camera")
+	# A downward right-side swipe must allow a steep upward look so the sky is visible.
+	game.camera_touch = 8
+	game.last_camera_pos = Vector2(500, 300)
+	var look_up_drag := InputEventScreenDrag.new()
+	look_up_drag.index = 8
+	look_up_drag.position = Vector2(500, 520)
+	game._on_camera_input(look_up_drag)
+	_check(game.camera_pitch <= -1.0 and game.camera_pitch >= -1.25, "camera can tilt high enough to see the sky")
+	_check(is_equal_approx(game.camera_pivot.rotation.x, game.camera_pitch), "sky-look pitch is applied to camera pivot")
+	game.camera_touch = -1
+	game.camera_pitch = -0.35
+	game.camera_pivot.rotation.x = game.camera_pitch
 	game._update_stick(Vector2(10000, 10000))
 	_check(game.move_vector.length() <= 1.001, "joystick vector is clamped")
 	var pad_center: Vector2 = game.joystick_pad.get_global_rect().get_center()
 	var pad_radius: float = minf(game.joystick_pad.get_global_rect().size.x, game.joystick_pad.get_global_rect().size.y) * 0.38
 	game._update_stick(pad_center + Vector2(pad_radius * 0.55, 0.0))
 	_check(game.move_vector.x > 0.45 and absf(game.move_vector.y) < 0.1, "joystick uses screen-space pad coordinates")
-	_check(is_equal_approx(game.camera_pivot.get_node("Camera Collision Boom").spring_length, 4.8), "camera boom keeps a close third-person follow distance")
+	_check(is_equal_approx(game.camera_pivot.get_node("Camera Collision Boom").spring_length, 4.4), "camera boom keeps a close third-person follow distance")
 
 	# Test 4: gameplay toggles and disguise cycle work.
 	game._on_hide()
