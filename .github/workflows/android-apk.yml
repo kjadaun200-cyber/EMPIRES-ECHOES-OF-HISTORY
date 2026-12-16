@@ -65,6 +65,14 @@ jobs:
           test -s assets/raigad/mountainside_mobile.glb
           test -s assets/raigad/mountainside_mobile.json
 
+      - name: Download and optimize CC0 rigged human character
+        run: |
+          python3 tools/fetch_human_character.py
+          blender --background --python tools/optimize_human_character.py -- --input build/character_asset_source/man-base-character-rigged.glb --output assets/characters/maratha_human_mobile.glb
+          test -s assets/characters/maratha_human_mobile.glb
+          test -s assets/characters/maratha_human_mobile.json
+          grep -q '"license": "CC0 1.0"' assets/characters/maratha_human_mobile.json
+
       - name: Configure Android paths for Godot
         run: |
           mkdir -p "$HOME/.config/godot"
