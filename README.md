@@ -16,7 +16,7 @@ Android-first historical stealth and empire-simulation game. The active first ch
 - The fort is **not photorealistic or historically survey-accurate yet**. Replace placeholder geometry with researched modular stone/wood architecture, terrain and licensed 3D assets in later passes.
 - Some landmarks and room layouts are evidence-led reconstructions; label content as **VERIFIED / RECONSTRUCTION / SPECULATION** rather than presenting uncertain details as fact.
 - CI validates project import, graphical startup, gameplay/scene checks, joystick movement, jump, climb traversal, camera look range and rig-foundation checks. **APK export/upload is intentionally disabled** until the realistic-character and fort quality gate in `QUALITY_GATE.md` is met and explicitly approved.
-- CI success does **not** prove installation, touch behaviour, frame rate, thermal performance or visual quality on a physical phone. Target device for later validation: Android 9, 4 GB RAM. No new APK should be published before quality-gate approval and target-device validation.
+- CI success does **not** prove installation, touch behaviour, frame rate, thermal performance or visual quality on a physical phone. Target device for later validation: Android 9, 4 GB RAM. No new APK should be published before quality-gate approval and target-device validation. No new APK should be published before quality-gate approval and target-device validation.
 
 ## First chapter reference
 - **Place:** Raigad Fort, Maharashtra.
