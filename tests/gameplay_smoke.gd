@@ -85,6 +85,11 @@ func _run_tests() -> void:
 	_check(not is_equal_approx(game.camera_yaw, old_yaw), "camera drag rotates camera")
 	game._update_stick(Vector2(10000, 10000))
 	_check(game.move_vector.length() <= 1.001, "joystick vector is clamped")
+	var pad_center: Vector2 = game.joystick_pad.get_global_rect().get_center()
+	var pad_radius: float = minf(game.joystick_pad.get_global_rect().size.x, game.joystick_pad.get_global_rect().size.y) * 0.38
+	game._update_stick(pad_center + Vector2(pad_radius * 0.55, 0.0))
+	_check(game.move_vector.x > 0.45 and absf(game.move_vector.y) < 0.1, "joystick uses screen-space pad coordinates")
+	_check(is_equal_approx(game.camera_pivot.get_node("Camera Collision Boom").spring_length, 4.8), "camera boom keeps a close third-person follow distance")
 
 	# Test 4: gameplay toggles and disguise cycle work.
 	game._on_hide()
@@ -98,6 +103,13 @@ func _run_tests() -> void:
 	var old_disguise: String = game.disguise
 	game._on_disguise()
 	_check(game.disguise != old_disguise, "disguise cycles")
+
+	# Gate-exit regression: the continuous outer approach floor must support the player.
+	game.player.position = Vector3(0, 0, -22.0)
+	game.player.velocity = Vector3.ZERO
+	for frame in range(36):
+		await physics_frame
+	_check(game.player.position.y > -0.2 and game.player.is_on_floor(), "player stays on ground after leaving the Maha Darwaza")
 
 	# Test 5: objective, escape and replay state transitions work.
 	game.player.position = Vector3(-11, 0, 6)
