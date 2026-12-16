@@ -97,6 +97,7 @@ jobs:
         shell: bash
         env:
           LIBGL_ALWAYS_SOFTWARE: "1"
+          EMPIRES_REQUIRE_HUMAN_ASSET: "1"
         run: |
           set -o pipefail
           xvfb-run -a godot --audio-driver Dummy --rendering-method gl_compatibility --path . --quit-after 60 2>&1 | tee /tmp/godot-startup.log
@@ -138,6 +139,7 @@ jobs:
         shell: bash
         env:
           LIBGL_ALWAYS_SOFTWARE: "1"
+          EMPIRES_REQUIRE_HUMAN_ASSET: "1"
         run: |
           set -o pipefail
           xvfb-run -a godot --audio-driver Dummy --rendering-method gl_compatibility --path . --script res://tests/rig_foundation_smoke.gd 2>&1 | tee /tmp/rig-foundation.log
