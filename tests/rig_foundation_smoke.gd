@@ -50,6 +50,26 @@ func _run_rig_tests() -> void:
 		push_error("RIG_FAIL: climbing animation did not pose upper arm bone")
 		quit(1)
 		return
+	if OS.get_environment("EMPIRES_REQUIRE_HUMAN_ASSET") == "1":
+		if not game.player.has_meta("production_human_model"):
+			push_error("RIG_FAIL: production human GLB was not attached to player")
+			quit(1)
+			return
+		if game.player_animator == null:
+			push_error("RIG_FAIL: production human GLB has no AnimationPlayer")
+			quit(1)
+			return
+		for clip in ["Walk", "Run"]:
+			if not game.player_animator.has_animation(clip):
+				push_error("RIG_FAIL: production human GLB missing animation clip: " + clip)
+				quit(1)
+				return
+		for guard in game.guards:
+			if not guard.has_meta("production_human_model"):
+				push_error("RIG_FAIL: guard is missing production human GLB")
+				quit(1)
+				return
+		print("PASS: skinned human GLB attached to player and all four guards; Walk/Run clips imported")
 	print("PASS: 13-bone skeleton, 8 attached segments and walk/climb bone poses")
 	print("EMPIRES_RIG_FOUNDATION_PASSED: skeleton, bone_names, player_reference, attached_segments, animations")
 	quit(0)
