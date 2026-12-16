@@ -46,6 +46,10 @@ func _ready() -> void:
 	assert(get_viewport().get_camera_3d() != null, "EMPIRES smoke test: active camera missing")
 	assert(guards.size() == 4, "EMPIRES smoke test: expected four guards")
 	assert(status_label != null and suspicion_bar != null, "EMPIRES smoke test: HUD missing")
+	if OS.get_environment("EMPIRES_REQUIRE_HUMAN_ASSET") == "1":
+		assert(player.has_meta("production_human_model"), "EMPIRES smoke test: production human GLB not installed")
+		for guard in guards:
+			assert(guard.has_meta("production_human_model"), "EMPIRES smoke test: guard is missing production human GLB")
 	print("EMPIRES_SMOKE_READY: player, camera, guards and HUD initialized")
 	_show_message("Explore the Raigad fort blockout. Find the sealed dispatch and escape.")
 	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
@@ -817,9 +821,6 @@ func _install_production_human(target: Node3D, is_guard: bool) -> bool:
 	if animator != null:
 		if is_guard and animator.has_animation("Walk"):
 			animator.play("Walk")
-		elif not is_guard and animator.has_animation("Walk"):
-			animator.play("Walk")
-			animator.pause()
 	return true
 
 func _update_production_player_animation() -> void:
